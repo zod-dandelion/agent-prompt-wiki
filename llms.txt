@@ -1,0 +1,26 @@
+# Agent 提示词与协作心法 Wiki
+
+> 8 篇精读、221 条精准术语、14 个前端参考库与 5 组张力提炼。面向人类的交互网页请访问 `./index.html`；AI 助手请按当前任务只读取下方最相关的 1–2 个 Markdown 切片，切勿一次加载全部文件。
+
+## 核心综述与决策
+- [全局综述与投放决策表](./ai/overview.md): 五层协作架构、六条共性共识、四要素清单与何时用哪份的决策矩阵
+- [关键张力与取舍](./ai/tensions.md): 5 组表面矛盾心法的阶段边界与调和原则
+
+## 提示词精读 (8)
+- [高效批处理前置规范 (Work Efficiently)](./ai/docs/work-efficiently.md): [全局规则候选（需微调）] 针对“每多一轮交互都会重发整段历史对话”的底层机制，强迫 Coding Agent 尽量把无依赖的搜索、读写、修改和命令检查打包到同一轮并发完成，直接削减交互轮次与首字延迟（TTFT）。
+- [第一性原理架构重思挑战 (First-Principles Engineering Challenge)](./ai/docs/first-principles.md): [大重构专项（禁入全局）] 专门用来打破 AI 做代码评审时“只在旧代码上修修补补”的锚定效应：强制先彻底理解需求，再假设现有代码从未存在，通过 7 个反问和 3 套极端竞争方案推演架构上限，并用隔离 PoC 的实测数据说话。
+- [“更深而非更大”元提示词 (Deeper, Not Bigger (/sharpen))](./ai/docs/deeper-not-bigger.md): [高门槛任务前置改写器] 短短几句话构成极高密度的元提示词：用“更深而非更大”封死 AI 的注水倾向，先通过 4 个尖锐问题把顶级专家的隐性标准、一手原始材料、具体工具和第三方客观证据挖出来，再据此反写正式提示词。
+- [141 行 XML 生产级交易系统 Spec (24/7 Crypto Trading System XML Spec (@51bodila))](./ai/docs/crypto-trading-spec.md): [工程 Spec 与风控范本] 表面是病毒传播图，内核是一份工程成熟度极高的系统 Spec：用 13 个 XML 模块严格分离了大模型判断（BRAIN/REFLEX）与确定性代码风控，引入防前瞻泄漏时间线、Brier 校准与防提示词注入，但也存在用 LLM 逐根 K 线处理纯数值快照的明显硬伤。
+- [多智能体工作流构建访谈 Prompt (Build Your AI Team Graph (@0xCodila))](./ai/docs/multi-agent-builder.md): [工作流访谈提纲] 面向搭建真实工作流（而非 Demo）的交互式建队提示词：先用 5 问访谈挑出最省时间的单一重复任务，拆成 Lead + 执行 + Checker 的图状协作，限制质量返工环最多 2 轮，并要求先跑真实任务再从 v1 迭代到 v3。
+- [@poteto 与 AI 深度对话实战心法 (@poteto Prompting Playbook (via @SUOHA_AI))](./ai/docs/poteto-playbook.md): [日常对话准则与原话模版库] 前 Cursor / 现 Grok Bot 工程师 @poteto 的高密度实战心法：对强模型敢提“妄想级”目标而不打创可贴补丁；动手前先让 AI 复述或反向采访；词穷时坦白换专业术语；先从零裸跑，再把重复踩坑固化进强类型和脚本而不是冗长规则。
+- [规则与 Skill 盲测瘦身审计 (Audit Unstructured Agent-Facing Text (@poteto))](./ai/docs/context-audit-eval.md): [老仓库规则清扫与盲测] 把“减少无用规则文本”从口号变成可复现的科学实验：先盘点并把可机械检查的条款转成类型/Lint/测试，再对剩余文本做 A（全量）/ B（仅领域）/ C（极简根规则）三组盲测消融，凡未达预注册收益门槛的文字一律删除。
+- [生产核心黄金路径锁定与形式化验证 (Lock Golden User Paths (@KingBootoshi))](./ai/docs/golden-path-lockdown.md): [生产代码库加固专项] 把 @poteto 的“代码库即记忆”与 @alexlavaee 的形式化验证落成一套 7 步可执行工程提示词：先盘点全部黄金用户路径并收口唯一真相，再逐条补齐 TLA+ 状态机规格、防真空为真的破损反例配置、漂移锁、路径定向 E2E/Fuzz 测试与不可绕过的 CI 护栏，最后把 AGENTS.md 瘦身成一张轻地图。
+
+## 精准术语词典（去重总计 221 词）
+- [软件架构与工程术语 (120 词)](./ai/lexicon/arch120.md): 解耦、设计模式、接口契约、数据库、高并发缓存、前端工程、容错、安全、测试、可观测性、运维与 AI 编程控制
+- [Vibe Coding 视觉与交互术语 (85 词)](./ai/lexicon/vibe85.md): 视觉风格、光影质感、动画、鼠标交互、滚动、文字、布局与操作交互
+- [工程与系统核心术语 (12 词)](./ai/lexicon/core12.md): 游戏手感、界面体验与系统正确性（含 vacuously true 与 linearizability）
+- [分析与批判思维术语 (12 词)](./ai/lexicon/think12.md): 评测防伪与架构决策思维（含 Goodhart's Law、Chesterton's Fence 等）
+
+## 前端 UI 与动效参考库 (14)
+- [14 个前端 UI、动效与画布参考库](./ai/resources.md): Tone UI、AffectUI、Remotion Skills、Motion、Anime.js、Lottie、Manim、Motion Canvas、Konva 等链接与调用指令

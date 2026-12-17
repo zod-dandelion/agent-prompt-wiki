@@ -1,0 +1,397 @@
+# 软件架构与工程术语（120 词）
+
+## 前端工程与交互体验 (10)
+
+- **`optimistic UI` (乐观更新)**：点赞先立刻亮红心，后台失败再悄悄回滚
+  - 场合：点赞、发消息、勾选、提交表单
+  - 咒语例句：为收藏与开关操作实现 optimistic UI（乐观更新）：点击后立即更新本地状态并记录快照，请求失败时再回滚并提示错误。
+- **`Debounce` (防抖)**：防抖与节流（Debounce & Throttle）：搜索停顿再发请求，滚动事件按固定频率采样
+  - 场合：实时搜索、接口请求、窗口 Resize
+  - 咒语例句：对远程检索和复杂过滤输入添加 250ms 的 Debounce 防抖，避免每敲一个字符都触发重复计算或请求。
+- **`Skeleton Screen` (骨架屏占位)**：加载时先出灰块轮廓，告别白屏和转圈焦躁
+  - 场合：页面首屏加载、卡片列表异步渲染
+  - 咒语例句：用结构与最终布局一致的 Skeleton Screen（骨架屏占位）替代全屏转圈 Loading，并锁定占位高度防止加载完发生布局偏移（CLS）。
+- **`Virtual Scrolling` (虚拟滚动列表)**：一万条数据只渲染屏幕可见的二十条，绝不卡顿
+  - 场合：长日志流、大表格、万级消息列表
+  - 咒语例句：对超过百条的列表启用 Virtual Scrolling（虚拟滚动列表），只挂载可视区及其上下缓冲区的 DOM 节点以保持滚动帧率稳定。
+- **`Unidirectional Data Flow` (单向数据流)**：数据只从上往下传，彻底消灭状态改乱查无源头
+  - 场合：复杂前端状态管理、多组件联动
+  - 咒语例句：整理该组件树遵守 Unidirectional Data Flow（单向数据流）：子组件禁止直接修改传入的共享引用，统一通过事件回调向上派发状态变更。
+- **`Server-Side Rendering (SSR)` (服务端渲染 SSR)**：页面先在服务器拼好 HTML，首屏秒开利 SEO
+  - 场合：营销落地页、内容站、首屏 LCP 优化
+  - 咒语例句：对该内容页采用 Server-Side Rendering (SSR) 直出首屏 HTML，同时检查水合（hydration）一致性与客户端敏感状态隔离。
+- **`Route-Based Lazy Loading` (路由懒加载)**：点到哪个页面再加载哪块代码，压低首包体积
+  - 场合：多页面 SPA 应用首包瘦身
+  - 咒语例句：按路由维度配置 Route-Based Lazy Loading 代码分割，把重型图表或编辑器模块推迟到用户实际进入对应路由时再加载。
+- **`Double-Submit Prevention` (防重复提交锁)**：支付按钮点完立刻禁用，杜绝连点扣双倍钱
+  - 场合：支付确认、表单提交、防手抖连击
+  - 咒语例句：在提交按钮上落实 Double-Submit Prevention（防重复提交锁）：进入请求即锁定提交态直到响应返回，并与后端幂等键配合双保险。
+- **`Error Boundary` (错误边界兜底)**：局部组件崩了只显重试卡片，绝不拖垮整页白屏
+  - 场合：复杂仪表盘、第三方插件嵌入区
+  - 咒语例句：在独立业务卡片外包裹 Error Boundary（错误边界兜底）：单块渲染异常只降级成局部重试提示卡，不影响页面其余导航与功能使用。
+- **`Accessibility (A11y)` (无障碍访问 A11y)**：语义化标签配键盘焦点，机器和人都能顺畅用
+  - 场合：表单、弹窗、导航菜单、全站交互
+  - 咒语例句：按 Accessibility (A11y) 标准补全语义化元素、ARIA 属性、键盘 Tab/Esc 焦点管理与明暗对比度，不要用无交互语义的 `<div>` 充当按钮。
+
+## 软件架构与代码解耦 (10)
+
+- **`Single Responsibility Principle (SRP)` (单一职责)**：一个模块只干一件事、只因一个原因改动
+  - 场合：模块划分、服务拆分、类职责重构
+  - 咒语例句：按 Single Responsibility Principle (SRP) 重构这个服务模块：把参数解析、业务校验与存储落盘拆成独立职责单元。
+- **`Separation of Concerns (SoC)` (关注点分离)**：界面、业务逻辑与数据存取彻底拆开
+  - 场合：全栈分层、组件与状态解耦
+  - 咒语例句：遵循 Separation of Concerns (SoC) 整理这段代码：把 UI 渲染、业务规则计算与数据库查询拆到清晰的分层中。
+- **`Dependency Injection (DI)` (依赖注入)**：把外部依赖从参数传进来，方便替换测试
+  - 场合：单元测试隔离、第三方 SDK 抽象
+  - 咒语例句：使用 Dependency Injection (DI) 重写该模块：不要在内部硬编码实例化数据库或 HTTP 客户端，改为通过构造函数或参数注入接口。
+- **`High Cohesion, Low Coupling` (高内聚低耦合)**：内部紧密协作、模块间尽量少互相牵扯
+  - 场合：子系统边界设计、消除循环依赖
+  - 咒语例句：按 High Cohesion, Low Coupling 原则检查跨模块引用：消除双向循环依赖，让强相关逻辑收拢在同一模块内。
+- **`Program to an Interface` (面向接口编程)**：只依赖抽象约定，不写死具体实现类
+  - 场合：插件扩展、多厂商驱动适配
+  - 咒语例句：采用 Program to an Interface 方式定义存储层契约：业务层只依赖抽象 Interface/Protocol，不直接绑定某个具体驱动实现。
+- **`Clean Architecture` (洁净架构)**：核心业务居中，数据库和框架统统靠边站
+  - 场合：长期演进的复杂核心业务系统
+  - 咒语例句：按照 Clean Architecture 组织依赖方向：核心领域实体与用例不引入任何 Web 框架或 ORM 依赖，由外层适配器反向实现端口。
+- **`Domain-Driven Design (DDD)` (领域驱动设计)**：用真实业务语言建模，避免写成数据表搬运
+  - 场合：复杂订单、账务、权限等核心域建模
+  - 咒语例句：用 Domain-Driven Design (DDD) 重建订单核心模型：把状态变更与业务不变量收拢到聚合根方法里，消除到处散落的贫血 setter。
+- **`Composition over Inheritance` (组合优于继承)**：用小模块拼装能力，少用僵硬的父类继承
+  - 场合：多维能力组合、中间件扩展
+  - 咒语例句：遵循 Composition over Inheritance 重构多层子类继承树：拆成可组合的小能力接口，通过组合拼装不同变体。
+- **`Defensive Programming` (防卫式编程)**：入口先校验非法参数，尽早拦截异常输入
+  - 场合：公共 API、系统边界、外部输入处理
+  - 咒语例句：在系统边界入口处落实 Defensive Programming：显式校验空值、类型、取值范围与状态前提，非法输入立即抛出带上下文的明确错误。
+- **`Early Return` (提前返回)**：异常分支先 return，消灭多层嵌套地狱
+  - 场合：复杂条件分支重构、代码可读性优化
+  - 咒语例句：用 Early Return（卫语句）重构这层深嵌套 if-else：先处理非法与边界情况并立刻 return，让主流程保持扁平单层缩进。
+
+## 高频经典设计模式 (10)
+
+- **`Strategy Pattern` (策略模式)**：把多套算法拆成独立类，消灭超长 if-else
+  - 场合：多渠道支付、多格式导出、折扣计算
+  - 咒语例句：用 Strategy Pattern 重构这段按渠道分叉的巨型 switch/if-else：把每种渠道逻辑抽成统一策略接口的独立实现并注册映射。
+- **`Factory Pattern` (工厂模式)**：统一收口对象创建逻辑，调用方不关心细节
+  - 场合：多配置实例化、连接池/客户端构建
+  - 咒语例句：使用 Factory Pattern 收口客户端初始化逻辑：根据运行环境与配置统一返回对应实例，避免创建分支散落在各个调用点。
+- **`State Machine Pattern` (状态机模式)**：严格限定订单或流程的合法状态流转
+  - 场合：订单状态流、审批流、任务生命周期
+  - 咒语例句：用 State Machine Pattern 显式建模该流程的状态迁移表：枚举所有合法 `(当前状态, 事件) -> 下一状态`，非法跃迁直接拒绝报错。
+- **`Observer Pattern` (观察者模式)**：状态一变自动通知订阅者，解耦联动逻辑
+  - 场合：本地事件通知、状态变更回调
+  - 咒语例句：用 Observer Pattern 解耦状态变更后的多方通知逻辑：核心状态提交后仅触发观察者通知，不把发邮件或统计代码硬编码在主流程里。
+- **`Adapter Pattern` (适配器模式)**：给第三方奇葩接口套层壳，统一成内部标准
+  - 场合：接入多家外部 API、旧系统兼容层
+  - 咒语例句：编写一层 Adapter Pattern 适配器封装这家第三方接口：把其非标准字段与错误格式全部翻译成内部统一模型后再向上暴露。
+- **`Decorator Pattern` (装饰器模式)**：不改原代码，动态给函数叠加日志或缓存
+  - 场合：横切关注点、鉴权/重试/缓存增强
+  - 咒语例句：用 Decorator Pattern 为现有服务接口外包一层计时与缓存增强，不侵入原有核心业务逻辑代码。
+- **`Chain of Responsibility` (责任链模式)**：把鉴权、限流、校验串成流水线依次放行
+  - 场合：HTTP 中间件管道、审批过滤链
+  - 咒语例句：使用 Chain of Responsibility 组织请求预处理管道：把鉴权、限流、参数校验拆成可插拔的独立节点依次放行或短路拦截。
+- **`Facade Pattern` (门面模式)**：把一堆复杂子系统包成一个极简统一入口
+  - 场合：SDK 封装、多步骤业务统一入口
+  - 咒语例句：提供一个 Facade Pattern 门面类收口底层三个子服务的繁琐调用顺序，让上层调用方只需调一个语义清晰的方法。
+- **`Publish-Subscribe (Pub/Sub)` (发布订阅)**：借事件总线隔开收发双方，实现彻底异步解耦
+  - 场合：跨服务事件驱动、异步通知总线
+  - 咒语例句：将主链路后的耗时派生操作改成 Publish-Subscribe (Pub/Sub) 模式：主事务提交后发布领域事件，各下游订阅方独立异步消费。
+- **`Template Method Pattern` (模板方法)**：父类锁死主流程骨架，细节交给子类填空
+  - 场合：标准化导入导出管道、批处理框架
+  - 咒语例句：用 Template Method Pattern 固定数据导入的“校验 -> 转换 -> 落盘 -> 汇总”主骨架，只将格式解析差异留给具体实现填充。
+
+## 接口设计与前后端契约 (10)
+
+- **`Idempotency` (接口幂等性)**：同一个请求重复点十次，结果只生效一次
+  - 场合：支付下单、退款、Webhook 回调、重试接口
+  - 咒语例句：为该写入接口实现 Idempotency（接口幂等性）：要求请求携带 Idempotency-Key 并以唯一约束加状态记录保证重试不重复扣款或建单。
+- **`Contract-First API Design` (契约优先)**：先定死 OpenAPI 文档，前后端再并行开发
+  - 场合：跨端协作、微服务接口定义
+  - 咒语例句：采用 Contract-First API Design：先补齐精确的 OpenAPI/Schema 请求与响应契约并校验通过，再分别生成或编写服务端与前端代码。
+- **`Cursor-Based Pagination` (游标分页)**：靠定位符翻页，杜绝深分页卡死和漏数据
+  - 场合：信息流、日志流、大表列表查询
+  - 咒语例句：把传统 `OFFSET/LIMIT` 改造成 Cursor-Based Pagination（游标分页）：使用稳定的排序键游标翻页，防止深分页慢查询与新增数据导致重复漏行。
+- **`Standardized Error Codes` (统一错误码)**：报错结构标准化，前端不再猜字符串文案
+  - 场合：全站 API 错误响应规范
+  - 咒语例句：统一接口的 Standardized Error Codes：固定返回 `{code, message, details, requestId}`，禁止只返回裸字符串让前端靠正则匹配报错。
+- **`Conditional Request (ETag)` (条件请求 ETag)**：内容没变直接返回 304，省带宽提速度
+  - 场合：配置拉取、大文档缓存、并发防覆盖
+  - 咒语例句：为该读取与更新接口加上 Conditional Request (ETag) 支持：命中 `If-None-Match` 返回 304，更新时校验 `If-Match` 防止覆盖冲突。
+- **`API Versioning` (接口版本控制)**：靠路径或请求头隔离版本，升级不炸老用户
+  - 场合：对外开放平台、移动端接口兼容演进
+  - 咒语例句：引入明确的 API Versioning 策略（如 `/v1/` 路径前缀），确保破坏性字段变更只出现在新版本中，不破坏旧客户端。
+- **`Request Batching` (请求批处理)**：把几十次碎查询拼成一次请求减少网络往返
+  - 场合：列表详情聚合、客户端高频小请求合并
+  - 咒语例句：用 Request Batching 合并客户端循环发起的多条详情查询，提供一个批量 ID 查询接口把 N 次 RTT 压成 1 次。
+- **`Server-Sent Events (SSE)` (服务端推送 SSE)**：单向实时流优先用 SSE，别盲目上全双工
+  - 场合：AI 流式输出、实时日志、进度推送
+  - 咒语例句：该单向实时推送场景优先使用 Server-Sent Events (SSE) 而非手写复杂 WebSocket，做好断线自动重连和 `Last-Event-ID` 续传。
+- **`Webhook Callback` (Webhook 回调)**：耗时任务先应答受理，算完再主动通知对方
+  - 场合：异步转码、三方支付通知、长耗时任务
+  - 咒语例句：将超过数秒的同步接口改成任务受理 + Webhook Callback 异步回调，并加上签名校验与失败指数重试。
+- **`Backward-Compatible Schema Evolution` (优雅字段演进)**：接口只增不删旧字段，确保天然向后兼容
+  - 场合：线上灰度升级、Protobuf/JSON 结构演进
+  - 咒语例句：遵循 Backward-Compatible Schema Evolution 规则修改响应结构：只新增可选字段，不重命名、不更改旧字段类型也不直接删除在用字段。
+
+## 数据库设计与查询优化 (10)
+
+- **`Composite Index` (联合索引)**：多字段打包建索引，精准覆盖高频组合查询
+  - 场合：多条件过滤与排序 SQL 优化
+  - 咒语例句：针对这条高频多条件查询设计 Composite Index（联合索引），把等值过滤列放前、范围或排序列放后以消除全表扫描。
+- **`Leftmost Prefix Rule` (最左前缀原则)**：联合索引从左往右生效，跳字段直接失效
+  - 场合：索引列顺序设计、慢查询排查
+  - 咒语例句：对照 Leftmost Prefix Rule（最左前缀原则）检查现有查询条件与联合索引列顺序，确认没有因跳过前导列导致索引失效。
+- **`Covering Index` (覆盖索引)**：索引里就有全部所需字段，彻底免去回表查
+  - 场合：高频列表页查询、统计计数
+  - 咒语例句：优化该分页查询时考虑建立 Covering Index（覆盖索引）并只 SELECT 必要字段，避免大量随机回表 I/O。
+- **`N+1 Query Prevention` (防 N+1 查询)**：禁止在循环里查库，改用批量 IN 或关联查
+  - 场合：ORM 关联加载、列表聚合接口
+  - 咒语例句：排查此处列表接口是否存在 N+1 Query 问题：把循环里的单条关联查询改成批量 `IN` 查询或预加载 JOIN。
+- **`Pessimistic vs. Optimistic Locking` (悲观锁与乐观锁)**：冲突高直接加行锁，冲突低靠版本号校验
+  - 场合：库存扣减、余额修改、并发编辑
+  - 咒语例句：根据并发冲突率选择 Pessimistic vs. Optimistic Locking：高冲突热点扣减用 `SELECT ... FOR UPDATE` 行锁，低冲突编辑用版本号 CAS 乐观锁。
+- **`ACID Transactions` (事务 ACID)**：扣款加库存绑成原子操作，要么全成要么回滚
+  - 场合：资金转账、订单创建与库存扣减
+  - 咒语例句：将跨多张表的状态写入包裹在严格的 ACID Transactions 事务边界内，任何一步失败立即完整回滚并保持事务尽量短小。
+- **`Soft Delete` (逻辑软删除)**：用删除时间戳代替物理删行，留足后悔药
+  - 场合：核心业务数据留痕、防误删恢复
+  - 咒语例句：对核心业务表采用 Soft Delete（逻辑软删除，`deleted_at` 时间戳），同时排查唯一索引与所有默认查询是否都已兼容已删标记。
+- **`Normalization vs. Denormalization` (范式与反范式)**：写多防冗余，读多适度冗余省掉多表关联
+  - 场合：表结构设计、读多写少报表优化
+  - 咒语例句：权衡 Normalization vs. Denormalization：核心账务保持规范范式防更新异常，高频汇总展示列可在明确同步机制下适度反范式冗余。
+- **`Read/Write Splitting` (读写分离)**：主库专心扛写入，从库分担海量查询压力
+  - 场合：高读低写架构扩展、防主从延迟读取踩坑
+  - 咒语例句：实施 Read/Write Splitting 时注意主从复制延迟：写后立刻强一致读取的场景强制走主库，普通列表与报表路由到只读从库。
+- **`Versioned Database Migrations` (版本化迁移脚本)**：表结构变更全靠脚本管理，禁手动改线上
+  - 场合：数据库 Schema 演进与多环境同步
+  - 咒语例句：所有表结构变更必须写成可追溯的 Versioned Database Migrations（版本化迁移脚本）并配回滚/前向兼容步骤，严禁手工直改库结构。
+
+## 高并发与缓存策略 (10)
+
+- **`Cache Penetration` (缓存穿透)**：查不存在的空键直接打爆库，用空值或过滤器挡
+  - 场合：恶意随机 ID 攻击、高频空查询防护
+  - 咒语例句：针对恶意查询不存在键导致的 Cache Penetration（缓存穿透），为不存在结果设置短 TTL 空值缓存或前置布隆过滤器拦截。
+- **`Cache Breakdown (Hot Key)` (缓存击穿)**：单个热门键过期瞬间，靠互斥锁防并发压垮库
+  - 场合：秒杀热点数据、全局高频配置缓存
+  - 咒语例句：用分布式互斥锁或逻辑过期续期机制防护 Cache Breakdown (Hot Key)，确保热点键失效瞬间只有 1 个请求回源重建缓存。
+- **`Cache Avalanche` (缓存雪崩)**：过期时间加随机抖动，防止大片缓存同时失效
+  - 场合：整点批缓存失效、重启冷启动防护
+  - 咒语例句：为批量写入的缓存 TTL 加上随机抖动时间防止 Cache Avalanche（缓存雪崩），并配合本地兜底或多级缓存防止瞬间全打到数据库。
+- **`Bloom Filter` (布隆过滤器)**：用极小内存秒筛海量不存在的数据请求
+  - 场合：黑名单校验、防缓存穿透前置过滤
+  - 咒语例句：在缓存层前接入 Bloom Filter（布隆过滤器），用极低内存占用先过滤掉肯定不存在的键，同时注意预留扩容或定期重建机制。
+- **`Token Bucket Rate Limiting` (令牌桶限流)**：按固定速率发通行证，允许克制的突发流量
+  - 场合：API 网关限流、对外接口配额保护
+  - 咒语例句：用 Token Bucket Rate Limiting（令牌桶限流）保护该核心接口：限制长期平均速率的同时，允许桶容量范围内的合理短时突发请求。
+- **`Sliding Window Rate Limiting` (滑动窗口限流)**：精确统计最近一分钟请求数，防边界突刺
+  - 场合：登录防爆破、精细频控防边界双倍放行
+  - 咒语例句：将固定窗口计数改为 Sliding Window Rate Limiting（滑动窗口限流），消除窗口交界处瞬间涌入两倍流量的边界突刺漏洞。
+- **`Async Peak Shaving` (异步削峰填谷)**：突发下单先丢进消息队列，后端匀速慢慢吃
+  - 场合：秒杀下单、日志采集、通知群发
+  - 咒语例句：通过消息队列实现 Async Peak Shaving（异步削峰填谷）：前端接收请求后先快速入队并返回受理态，下游消费者按数据库承受能力匀速消费。
+- **`Backpressure Control` (背压控制)**：下游处理不过来时主动通知上游减速，防爆内存
+  - 场合：流式管道、消息消费、高频任务队列
+  - 咒语例句：在生产者与消费者之间加上有界队列与 Backpressure Control（背压控制），下游积压超阈值时暂停拉取或向源头返回限速信号防止 OOM。
+- **`Distributed Lock` (分布式锁)**：多台机器抢同一资源时，靠互斥锁保证串行
+  - 场合：定时任务防重、多节点抢占临界资源
+  - 咒语例句：在多实例并发修改同一临界资源处引入带唯一持有令牌与安全过期续期的 Distributed Lock（分布式锁），严防超时误删他人锁。
+- **`Multi-Level Caching` (多级缓存)**：进程内存兜一层、Redis 兜一层，延迟压到毫秒
+  - 场合：极高频热点配置、读流量极高且允许短延迟数据
+  - 咒语例句：构建本地进程内存 + Redis 的 Multi-Level Caching（多级缓存），并设计清楚本地缓存失效广播或极短 TTL 策略。
+
+## 系统可靠性与容错设计 (10)
+
+- **`Circuit Breaker` (熔断机制)**：下游连续报错立刻断闸止损，避免拖死全站
+  - 场合：第三方服务调用、微服务依赖保护
+  - 咒语例句：给这个脆弱的外部依赖调用加上 Circuit Breaker（熔断机制）：失败率超阈值时快速短路返回降级结果，半开探测恢复后再放量。
+- **`Service Degradation` (服务降级)**：流量扛不住时关掉非核心功能，死保主干交易链路
+  - 场合：大促峰值保护、依赖故障兜底
+  - 咒语例句：设计明确的 Service Degradation（服务降级）开关：下游推荐或积分服务异常时直接返回空降级态，确保核心下单链路不受影响。
+- **`Exponential Backoff with Jitter` (指数退避重试)**：失败后拉长间隔加抖动重试，防止重试风暴
+  - 场合：网络瞬断恢复、限流 429 重试
+  - 咒语例句：只针对可安全重试的幂等请求启用 Exponential Backoff with Jitter（指数退避加随机抖动），并严格限制最大重试次数与总超时。
+- **`End-to-End Timeout` (全链路超时)**：每个外部调用必须设死超时上限，绝不无限挂起
+  - 场合：HTTP/RPC 调用、数据库查询、锁等待
+  - 咒语例句：检查所有网络与外部调用是否都设置了连接与读写 End-to-End Timeout（全链路超时），不允许任何第三方客户端使用无上限默认等待。
+- **`Bulkhead Isolation` (舱壁隔离)**：按业务拆开线程池，边缘卡死不波及核心服务
+  - 场合：多业务共享连接池/线程池/Worker
+  - 咒语例句：用 Bulkhead Isolation（舱壁隔离）把高风险慢接口与核心交易接口的连接池/并发信号量隔离开，防止慢接口耗尽全站线程。
+- **`Dead Letter Queue (DLQ)` (死信队列)**：反复消费失败的消息单独收容，不堵死正常队列
+  - 场合：异步消息队列、Webhook 投递
+  - 咒语例句：给消息消费者配置 Dead Letter Queue (DLQ) 死信队列：超过最大重试次数的毒丸消息转入 DLQ 并触发告警，避免无限阻塞队列头部。
+- **`Graceful Shutdown` (优雅停机)**：重启前先拒新流量、把在跑请求处理完再关机
+  - 场合：容器滚动发布、进程信号处理
+  - 咒语例句：实现 SIGTERM 下的 Graceful Shutdown（优雅停机）：先将健康检查置为未就绪停止接新流量，等待在途请求和连接池安全收尾后再退出。
+- **`Health Check Probes` (健康检查探针)**：定时探测存活与就绪状态，异常节点自动摘流
+  - 场合：Kubernetes / Docker 容器编排
+  - 咒语例句：区分并实现 `/healthz`（Liveness 存活探针）与 `/readyz`（Readiness 就绪探针），就绪探针须验证核心依赖已连通再接管流量。
+- **`Automatic Failover` (故障自动转移)**：主节点一挂秒切备用节点，用户几乎无感知
+  - 场合：主从高可用、多可用区容灾
+  - 咒语例句：设计并演练存储或核心网关的 Automatic Failover（故障自动转移）策略，确认切换时不会出现双主脑裂或丢失已确认写入。
+- **`Static Fallback Snapshot` (兜底静态快照)**：后端全挂时返回最近缓存页，体面撑过故障
+  - 场合：首页配置、商品详情、CMS 内容页
+  - 咒语例句：为高频核心页面配置 CDN 或对象存储上的 Static Fallback Snapshot（兜底静态快照），在源站全不可用时依然返回最近一次可用内容。
+
+## 安全合规与攻防底线 (10)
+
+- **`Parameterized Query` (参数化查询)**：彻底把数据和指令隔离，根治 SQL 注入漏洞
+  - 场合：所有数据库查询、ORM 原始 SQL
+  - 咒语例句：全面审计并替换所有字符串拼接 SQL，改用 Parameterized Query（参数化查询/预编译占位符）从根源杜绝 SQL 注入。
+- **`XSS Output Escaping` (XSS 输出转义)**：用户输入展示前严格编码，防恶意脚本执行
+  - 场合：富文本渲染、评论展示、URL 跳转参数
+  - 咒语例句：对所有渲染到 HTML 的用户可控内容执行上下文敏感的 XSS Output Escaping，确需渲染富文本时必须经过严格的 HTML 白名单清洗。
+- **`CSRF Token Validation` (CSRF 令牌校验)**：校验请求来源与随机票据，防跨站借刀操作
+  - 场合：基于 Cookie 会话的写操作接口
+  - 咒语例句：对依赖 Cookie 认证的写接口加上 CSRF Token Validation 与 SameSite Cookie 策略，验证不可预测票据与 Origin/Referer 来源。
+- **`Principle of Least Privilege` (最小权限原则)**：账号和服务只给刚好够用的权限，绝不给超管
+  - 场合：数据库账号、云 IAM、API 密钥配置
+  - 咒语例句：按 Principle of Least Privilege（最小权限原则）收紧服务运行账号和第三方 API Key 权限：只授予完成当前任务所需的最小读写集。
+- **`Role-Based Access Control (RBAC)` (RBAC 角色权限)**：用户绑角色、角色绑权限，权限管理清晰不乱
+  - 场合：后台管理系统、多租户 SaaS 鉴权
+  - 咒语例句：用 Role-Based Access Control (RBAC) 模型重整接口鉴权，在服务端统一中间件校验当前主体是否拥有对应资源的操作权限。
+- **`Dual-Token Authentication` (双令牌鉴权)**：短效访问令牌配刷新令牌，兼顾安全与免登体验
+  - 场合：JWT 无状态登录态、移动端/Web 认证
+  - 咒语例句：实现短效 Access Token + 可撤销轮换 Refresh Token 的 Dual-Token Authentication（双令牌鉴权），并支持登出和异常风控时立即吊销刷新令牌。
+- **`Environment Variable Secret Isolation` (环境变量隔离)**：密钥和数据库密码绝不硬编码进代码仓库
+  - 场合：配置管理、本地与生产密钥分发
+  - 咒语例句：检查并落实 Environment Variable Secret Isolation：所有密钥、Token 与连接串统一通过环境变量或密钥库注入，绝不入库也不打进日志。
+- **`Sensitive Data Masking` (敏感数据脱敏)**：手机号落库加密、展示打码、日志禁打明文
+  - 场合：个人信息展示、日志输出、导出报表
+  - 咒语例句：在 API 返回与日志序列化层加上 Sensitive Data Masking（敏感数据脱敏）：身份证、手机号、银行卡展示打码，日志与错误堆栈禁出明文密钥。
+- **`Salted Password Hashing` (密码加盐哈希)**：用户密码必用 bcrypt 或 Argon2 不可逆存储
+  - 场合：用户注册、登录校验、改密流程
+  - 咒语例句：确保用户密码仅使用独立随机盐配合 Argon2id 或 bcrypt 完成 Salted Password Hashing 后存储，校验采用常量时间比较。
+- **`Server-Side Authoritative Validation` (服务端最终校验)**：前端校验只为体验，金额权限必须后端重算
+  - 场合：价格结算、优惠券核销、权限边界
+  - 咒语例句：严守 Server-Side Authoritative Validation：绝不相信客户端传来的金额、折扣或角色字段，所有价格、权限与状态前提全部在服务端重新查库核算。
+
+## 测试体系与质量保障 (10)
+
+- **`Unit Testing` (单元测试)**：毫秒级独立验证单个函数逻辑，重构时最大的底气
+  - 场合：纯函数、业务规则计算、边界条件
+  - 咒语例句：为这套核心计费与状态转换函数补齐 Unit Testing（单元测试），保证不依赖外部网络/库、毫秒级跑完并覆盖关键分支。
+- **`Integration Testing` (集成测试)**：真实拉起数据库和模块，专查接口对接处的暗雷
+  - 场合：SQL 查询、事务、Redis/队列交互
+  - 咒语例句：编写 Integration Testing（集成测试）连接真实测试库或容器，验证 SQL 语句、事务回滚、索引行为与模块协作是否符合预期。
+- **`End-to-End (E2E) Testing` (端到端测试 E2E)**：模拟真人在浏览器跑完全流程，守住上线底线
+  - 场合：核心注册、下单、主交互回归验收
+  - 咒语例句：为最核心的用户主路径补一条 End-to-End (E2E) Testing，真实启动服务并在浏览器中跑通完整操作链路与断言最终状态。
+- **`Dependency Mocking` (依赖打桩 Mock)**：隔离外部支付和短信接口，让测试稳定可重复
+  - 场合：第三方网关、非确定性时间/随机源
+  - 咒语例句：在单元测试中对外部支付网关与短信服务做 Dependency Mocking（依赖打桩），同时保留契约测试防止 Mock 与真实响应漂移。
+- **`Boundary Value Testing` (边界值测试)**：专测空值、零、负数、超长字符等极端输入
+  - 场合：分页参数、金额精度、数组下标、字符串截断
+  - 咒语例句：针对该解析与计算函数补齐 Boundary Value Testing（边界值测试）：重点覆盖 null、0、负数、最大值溢出、空集合与 Unicode 多字节字符。
+- **`Regression Testing` (回归测试)**：每次修完 Bug 补一条用例，保证同类错误永不复发
+  - 场合：线上故障修复、历史坑点固化
+  - 咒语例句：修完这个 Bug 后必须先补一条在修复前会稳定失败的 Regression Testing（回归测试），确保后续改动再也不会把同一问题带回来。
+- **`Static Type Checking` (静态类型检查)**：编译期抓出拼写和空指针，少去线上当人肉测试
+  - 场合：TypeScript strict、Mypy/Pyright、Rust/Go
+  - 咒语例句：开启最严格的 Static Type Checking（如 TS `strict` 禁 `any` 逃生），把空指针、枚举漏分支和接口字段拼写错误全部拦在编译期。
+- **`Contract Testing` (契约测试)**：校验上下游接口格式是否偷偷变卦，防联调翻车
+  - 场合：前后端分离、微服务跨团队接口
+  - 咒语例句：在 CI 中加入 Contract Testing（契约测试），确保服务端响应改动未破坏消费方依赖的字段类型与必填约定。
+- **`Fuzz Testing (Fuzzing)` (模糊测试 Fuzzing)**：狂灌海量随机畸形输入，专炸隐藏崩溃漏洞
+  - 场合：协议解析器、SQL/表达式引擎、文件导入
+  - 咒语例句：对这个输入解析器运行 Fuzz Testing (Fuzzing)，持续灌入随机与变异畸形数据，排查潜在 panic、死循环或注入越界漏洞。
+- **`Load & Stress Benchmarking` (压力基准测试)**：上线前模拟十倍峰值流量，摸清系统真实拐点
+  - 场合：上线前容量评估、性能重构对比
+  - 咒语例句：用固定并发梯度运行 Load & Stress Benchmarking，输出 P50/P95/P99 延迟、吞吐量与错误率拐点，并明确标注测试环境假设。
+
+## 可观测性与排障体系 (10)
+
+- **`Structured Logging` (结构化日志)**：统一打成 JSON 键值格式，方便秒级检索聚合
+  - 场合：后端服务日志、排障过滤分析
+  - 咒语例句：将散乱的 `print`/纯文本日志改成 Structured Logging（JSON 键值结构化日志），固定带上 `timestamp`、`level`、`traceId` 与关键业务 ID。
+- **`Distributed Tracing` (全链路追踪)**：一个 TraceID 贯穿所有服务，慢在哪一跳一眼看穿
+  - 场合：跨服务 RPC、异步队列、DB 耗时归因
+  - 咒语例句：在网关入口生成并透传 TraceID 实现 Distributed Tracing（全链路追踪），让 HTTP、消息队列与数据库调用串成完整耗时瀑布图。
+- **`Four Golden Signals` (黄金四指标)**：盯紧延迟、流量、错误率、饱和度看懂系统健康
+  - 场合：服务监控大盘、SLO 告警设置
+  - 咒语例句：围绕 Four Golden Signals（延迟 Latency、流量 Traffic、错误率 Errors、饱和度 Saturation）搭建核心服务监控面板。
+- **`Slow Query Log` (慢查询日志)**：自动揪出拖垮数据库的龟速 SQL，精准开刀优化
+  - 场合：数据库性能体检、索引缺失定位
+  - 咒语例句：开启并定期分析数据库 Slow Query Log（慢查询日志），结合 `EXPLAIN ANALYZE` 逐条消灭未走索引和全表扫描语句。
+- **`Audit Trail Logging` (审计留痕日志)**：谁在何时改了哪笔钱完整落盘，出事有据可查
+  - 场合：资金变动、权限修改、高危后台操作
+  - 咒语例句：为敏感操作补充不可篡改的 Audit Trail Logging（审计留痕日志）：记录操作人、IP、变更前快照、变更后快照与精确时间戳。
+- **`Flame Graph Profiling` (火焰图剖析)**：用宽窄色块直观暴露最吃 CPU 的性能热点函数
+  - 场合：CPU 飙高排查、热路径性能优化
+  - 咒语例句：不要凭直觉猜哪里慢，先采集真实负载下的 Flame Graph Profiling（火焰图剖析），找出平顶最宽的真热点函数再优化。
+- **`Heap Snapshot Profiling` (内存快照排查)**：对比堆内存增长曲线，精准定位内存泄漏元凶
+  - 场合：OOM 崩溃、长时间运行内存只增不减
+  - 咒语例句：针对持续涨内存的进程采集多次间隔的 Heap Snapshot Profiling（内存快照排查），通过对象增量对比定位未释放的引用链。
+- **`Alert Deduplication & Noise Reduction` (告警收敛降噪)**：合并风暴告警、只发可行动提醒，告别狼来了
+  - 场合：线上值班告警体系、故障根因聚合
+  - 咒语例句：优化告警规则实现 Alert Deduplication & Noise Reduction：按故障根因分组收敛风暴通知，每条告警必须附带可执行的排查首步。
+- **`Core Funnel Telemetry` (核心漏斗埋点)**：追踪关键转化与异常中断，用数据替代拍脑袋
+  - 场合：注册引导、支付转化、多步表单流失分析
+  - 咒语例句：为关键业务流程加上 Core Funnel Telemetry（核心漏斗埋点），精确度量每一步的到达率、耗时与失败退出的具体错误码。
+- **`SLO Error Budget` (SLO 错误预算)**：量化允许出错的额度，平衡发新功能与稳线上
+  - 场合：发布准入决策、可靠性与迭代速度平衡
+  - 咒语例句：为该核心服务定义可测量的 SLO 与 SLO Error Budget（错误预算）：预算充足时高速迭代上线，预算耗尽时暂停新需求专攻稳定性。
+
+## Git 协作与交付运维 (10)
+
+- **`Atomic Commits` (原子化提交)**：一次 Commit 只做一件完整小事，回滚不伤无辜
+  - 场合：日常 Git 提交流程、Code Review
+  - 咒语例句：遵循 Atomic Commits（原子化提交）：将不相关的格式调整、重构与本次功能修复拆成独立提交，保证单个提交可独立回滚。
+- **`Semantic Versioning (SemVer)` (语义化版本)**：主次修订号严格对应破坏更新、新功能与修 Bug
+  - 场合：SDK/库发布、API 升级管理
+  - 咒语例句：按 Semantic Versioning (SemVer) 规则管理版本号：`MAJOR` 对应不兼容破坏更新，`MINOR` 对应向下兼容新特性，`PATCH` 对应缺陷修复。
+- **`Feature Flags` (特性开关)**：新功能先上线默认关着，按白名单随时开关免重发
+  - 场合：渐进放量、A/B 实验、故障秒关
+  - 咒语例句：用 Feature Flags（特性开关）包裹新功能入口，上线默认关闭并支持按用户或百分比动态切换，异常时无需重新发版即可秒级关闭。
+- **`Continuous Integration (CI)` (持续集成 CI)**：每次提代码自动跑编译、规范检查和全量测试
+  - 场合：PR 合并门控、团队自动化防线
+  - 咒语例句：配置可靠的 Continuous Integration (CI) 流水线：每次提交自动执行构建、Lint、静态类型检查与关键测试，不绿不准合入主干。
+- **`Containerization` (容器化封装)**：代码配环境打包成镜像，终结“我本地是好的”
+  - 场合：环境一致性、微服务打包部署
+  - 咒语例句：采用多阶段构建实现 Containerization（容器化封装），固定基础镜像摘要并精简运行体积，彻底消灭跨环境运行差异。
+- **`Infrastructure as Code (IaC)` (基础设施即代码)**：服务器、网络和权限全写进代码，可复制审计
+  - 场合：云资源管理、多环境一致搭建
+  - 咒语例句：使用 Infrastructure as Code (IaC) 声明管理网络、数据库与权限配置，任何基础设施调整都必须走代码评审和变更计划预览。
+- **`Blue-Green Deployment` (蓝绿部署)**：新老两套环境并存，流量一键切换、出事秒级切回
+  - 场合：零停机发版、高风险核心服务上线
+  - 咒语例句：对核心交易服务采用 Blue-Green Deployment（蓝绿部署）：绿环境就绪并自检通过后再切全量流量，保留蓝环境热备随时秒级切回。
+- **`Canary Release` (金丝雀灰度)**：先切 1% 真实流量试水，确认零报错再逐步放量
+  - 场合：高流量线上版本发布验证
+  - 咒语例句：采用 Canary Release（金丝雀灰度）分阶段放量（1% -> 10% -> 50% -> 100%），每阶段自动核对错误率与 P99 延迟后再继续推进。
+- **`Immutable Infrastructure` (不可变基础设施)**：线上异常直接重建新镜像，禁止登机手动改配置
+  - 场合：生产节点运维、防配置漂移
+  - 咒语例句：严格遵守 Immutable Infrastructure（不可变基础设施）：发现运行时缺陷通过修复构建新镜像重新部署解决，禁止 SSH 上生产机手工热修。
+- **`Dependency Lockfile` (依赖锁文件)**：锁死第三方库精确版本号，防止明天构建突然炸掉
+  - 场合：供应链稳定、CI 可复现构建
+  - 咒语例句：提交并锁定 Dependency Lockfile（如 `package-lock.json`、`uv.lock`），CI 中强制使用锁文件精确安装，杜绝隐式升级破坏构建。
+
+## AI 编程与上下文控制 (10)
+
+- **`Plan Before Coding` (先出方案再编码)**：让 AI 先列改动文件和逻辑，确认无误再动手
+  - 场合：中大型需求开发、跨文件修改前对齐
+  - 咒语例句：遵循 Plan Before Coding：写代码前先列出拟改文件清单、核心数据结构变更与验证方案，对齐确认后再执行改动。
+- **`Context Scope Locking` (上下文边界锁定)**：明确喂给 AI 相关文件范围，防止它瞎猜乱改
+  - 场合：大仓库局部修改、防误伤无关模块
+  - 咒语例句：执行 Context Scope Locking：在任务开始时锁定只允许读取和修改的目录与文件边界，边界外模块未经允许不得触碰。
+- **`Minimal Diff Principle` (最小改动原则)**：严禁顺手重构无关代码，只动本次需求的精准几行
+  - 场合：线上紧急修复、精准 Patch 审查
+  - 咒语例句：遵守 Minimal Diff Principle（最小改动原则）：绝不顺手格式化或重构无关文件，仅修改与当前需求根因直接相关的代码（同时保持根因修透、不打表面创可贴）。
+- **`Single Source of Truth (SSOT)` (单一事实来源)**：同一套常量配置只存一处，杜绝 AI 到处复制粘贴
+  - 场合：枚举/配置/校验规则多处复用
+  - 咒语例句：落实 Single Source of Truth (SSOT)：把前后端共享的状态枚举、错误码或校验常量收拢到唯一权威定义处，删掉各处手工拷贝副本。
+- **`Type-Contract First` (类型契约先行)**：先让 AI 写好数据结构与接口类型，再填业务实现
+  - 场合：新功能开发、接口与状态建模
+  - 咒语例句：采用 Type-Contract First 工作流：先定义清楚核心数据类型、输入输出签名与非法状态边界，经确认后再填充具体函数实现。
+- **`Fail Loudly (No Swallowed Errors)` (显式报错禁吞错)**：禁止空 catch 悄悄吞异常，错误必须透传留痕
+  - 场合：异常捕获、边缘容错、防假成功
+  - 咒语例句：执行 Fail Loudly (No Swallowed Errors)：严禁写出空 `catch` 或静默吞错兜底，异常必须附带上下文透传或结构化上报并暴露失败状态。
+- **`Pure Functions & Side-Effect Isolation` (纯函数隔离副作用)**：复杂计算写纯函数、读写库单独抽离，极易排查
+  - 场合：计费、状态转换、规则引擎编写
+  - 咒语例句：使用 Pure Functions & Side-Effect Isolation 重构核心逻辑：把复杂规则计算抽成无 I/O 的纯函数，数据库与网络副作用统一放在外层调用壳里。
+- **`Incremental Small Steps` (增量小步迭代)**：大需求拆成几个可运行小步，每步验收再继续
+  - 场合：大型功能开发、复杂系统迁移
+  - 咒语例句：按 Incremental Small Steps 推进：把大改动拆成 3–5 个各自可编译、可跑测试验证的独立小里程碑，每步验证通过再进下一步。
+- **`Test-First Acceptance` (测试先行验收)**：先让 AI 写好边界测试用例，跑通才算真正交付
+  - 场合：明确需求开发、缺陷修复验证
+  - 咒语例句：按 Test-First Acceptance 验收：先编写覆盖正常路径与关键边界的测试并确认未修复前失败，修复后全部通过再算交付完成。
+- **`Project Rule Codification` (规则文件固化)**：把技术栈、命名和红线写进项目规范，省得次次重讲
+  - 场合：团队仓库治理、防重复踩坑沉淀
+  - 咒语例句：执行 Project Rule Codification：把项目里反复强调的技术栈约束、禁用写法与验证命令固化进脚本/Lint 规则，并用精简项目规范指路。
