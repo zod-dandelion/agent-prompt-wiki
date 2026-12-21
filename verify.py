@@ -38,7 +38,23 @@ def main() -> None:
     assert arch_cnt == 120, f"Expected arch120=120, got {arch_cnt}"
     assert len({t["en"].lower() for t in data["lexicon"]}) == 221, "Duplicate lexicon EN keys!"
     assert len(data["tensions"]) == 5, f"Expected 5 tensions, got {len(data['tensions'])}"
-    assert len(data["resources"]) == 14, f"Expected 14 resources, got {len(data['resources'])}"
+    assert len(data["resources"]) == 20, f"Expected 20 resources (6 native + 14 third-party), got {len(data['resources'])}"
+    gate_prefix = "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。"
+    native_items = [r for r in data["resources"] if r.get("isNative")]
+    third_party_items = [r for r in data["resources"] if not r.get("isNative")]
+    assert len(native_items) == 6, f"Expected 6 native resources, got {len(native_items)}"
+    assert len(third_party_items) == 14, f"Expected 14 third-party resources, got {len(third_party_items)}"
+    expected_native_names = [
+        "<dialog>",
+        "Popover",
+        "<details>",
+        "light-dark()",
+        "content-visibility: auto",
+        "View Transitions",
+    ]
+    assert {r["name"] for r in native_items} == set(expected_native_names), (
+        f"Native resource mismatch: {set(expected_native_names) ^ {r['name'] for r in native_items}}"
+    )
     expected_urls = [
         "https://tonenote.chendahuang.com/zh/ai",
         "https://github.com/flohoeller/affectui",
@@ -55,8 +71,35 @@ def main() -> None:
         "https://github.com/lume/lume",
         "https://github.com/CreateJS/TweenJS",
     ]
-    actual_urls = {r["url"] for r in data["resources"]}
+    actual_urls = {r["url"] for r in third_party_items}
     assert set(expected_urls) == actual_urls, f"Resource URL mismatch: {set(expected_urls) ^ actual_urls}"
+    missing_gate = [r["id"] for r in third_party_items if not r["agentPrompt"].startswith(gate_prefix)]
+    assert not missing_gate, f"Third-party resources missing gate prefix: {missing_gate}"
+
+    # 2b. Verify new content enhancements & CSS preview count
+    poteto = next(d for d in data["docs"] if d["id"] == "poteto-playbook")
+    tpl15 = next((t for t in poteto["templates"] if t["id"] == "tpl-15"), None)
+    assert tpl15 is not None, "Missing poteto-playbook tpl-15 (frontend UI 4-step verification)"
+    for kw in ("真实消费端格式", "真实端到端读写", "状态与防呆", "双视口截图审查"):
+        assert kw in tpl15["prompt"], f"tpl-15 missing hard check keyword: {kw}"
+    assert any(r.get("target") == "#doc/poteto-playbook#tpl-15" for r in data["overview"]["decisionMatrix"]), (
+        "overview.decisionMatrix missing #doc/poteto-playbook#tpl-15 row"
+    )
+
+    preview_cnt = sum(1 for t in data["lexicon"] if t.get("preview"))
+    assert 15 <= preview_cnt <= 20, f"Expected 15..20 lexicon visual previews, got {preview_cnt}"
+
+    we = next(d for d in data["docs"] if d["id"] == "work-efficiently")
+    we4 = next(s for s in we["segments"] if s["id"] == "we-4")
+    assert "&&" in we4["en"], "Original work-efficiently we-4 must keep && verbatim"
+    win_safe = (we4.get("variants") or {}).get("winSafe")
+    assert win_safe and win_safe.get("en") and win_safe.get("zh"), "Missing we-4 winSafe variant"
+    assert "&&" not in win_safe["en"] and "&&" not in win_safe["zh"], "winSafe variant must not contain literal &&"
+
+    gpl = next(d for d in data["docs"] if d["id"] == "golden-path-lockdown")
+    assert len(gpl["segments"]) == 8, f"Expected golden-path-lockdown 8 segments (gpl-0..7), got {len(gpl['segments'])}"
+    gpl_lite = next((t for t in (gpl.get("templates") or []) if t["id"] == "gpl-lite"), None)
+    assert gpl_lite is not None, "Missing golden-path-lockdown lightweight template (gpl-lite)"
 
     # 3. Verbatim anchor checks across all 7 sources (normalize line-wraps inside parsed JSON)
     parsed_text = json.dumps(data, ensure_ascii=False).replace("\\n", " ")
@@ -226,7 +269,8 @@ def main() -> None:
 
     print(
         f"VERIFY PASSED: size={len(html)}B, docs={len(data['docs'])}, "
-        f"lexicon={len(data['lexicon'])}, resources={len(data['resources'])}, "
+        f"lexicon={len(data['lexicon'])}, previews={preview_cnt}, "
+        f"resources={len(data['resources'])} (native={len(native_items)}, 3p={len(third_party_items)}), "
         f"ai_slices={len(expected_ai_files)}, llms={llms_path.stat().st_size}B, "
         f"anchors={len(anchors)}/{len(anchors)}, xml_lines={len(xml_lines)}, "
         f"privacy_leaks=0, {js_status}"

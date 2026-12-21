@@ -61,17 +61,40 @@ def validate_data(data: dict) -> None:
             raise ValueError(f"Duplicate lexicon term: {t['en']}")
         seen_en.add(ek)
 
-    if len(data["resources"]) != 14:
-        raise ValueError(f"Expected 14 resources, got {len(data['resources'])}")
+    if len(data["resources"]) != 20:
+        raise ValueError(f"Expected 20 resources (6 native + 14 third-party), got {len(data['resources'])}")
+    gate_prefix = "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。"
+    native_cnt = sum(1 for r in data["resources"] if r.get("isNative"))
+    third_party_cnt = len(data["resources"]) - native_cnt
+    if native_cnt != 6 or third_party_cnt != 14:
+        raise ValueError(f"Expected native=6 and third_party=14, got native={native_cnt}, third_party={third_party_cnt}")
     seen_urls: set[str] = set()
     for res in data["resources"]:
         for req in ("id", "num", "name", "category", "url", "summary", "bestFor", "agentPrompt"):
             val = res.get(req)
             if not val or (isinstance(val, str) and not val.strip()):
                 raise ValueError(f"Resource {res.get('id')} missing {req}")
+        if not res.get("isNative") and not res["agentPrompt"].startswith(gate_prefix):
+            raise ValueError(f"Third-party resource {res.get('id')} missing native-first gate prefix")
         if res["url"] in seen_urls:
             raise ValueError(f"Duplicate resource URL: {res['url']}")
         seen_urls.add(res["url"])
+
+    tpl_ids_by_doc = {
+        d["id"]: {t["id"] for t in (d.get("templates") or []) if t.get("id")}
+        for d in data["docs"]
+    }
+    for row in data["overview"]["decisionMatrix"]:
+        target = row.get("target")
+        if target and target.startswith("#doc/"):
+            rest = target[5:]
+            if "#" in rest:
+                did, aid = rest.split("#", 1)
+                valid_ids = seg_ids_by_doc.get(did, set()) | tpl_ids_by_doc.get(did, set())
+                if did not in docs_by_id or aid not in valid_ids:
+                    raise ValueError(f"Invalid decisionMatrix target: {target}")
+            elif rest not in docs_by_id:
+                raise ValueError(f"Invalid decisionMatrix doc target: {target}")
 
     # Validate cross-references in overview
     for layer in data["overview"]["layers"]:
@@ -124,14 +147,19 @@ def _write_md(path: pathlib.Path, content: str) -> None:
     path.write_text(content.rstrip() + "\n", encoding="utf-8", newline="\n")
 
 
-def _full_doc_en(doc: dict) -> str:
+def _full_doc_en(doc: dict, variant: str = "default") -> str:
     pieces = []
     segs = doc["segments"]
     for idx, seg in enumerate(segs):
         sep = seg.get("joinAfter")
         if sep is None:
             sep = "\n\n" if idx < len(segs) - 1 else ""
-        pieces.append(seg["en"] + sep)
+        en_text = seg["en"]
+        if variant != "default":
+            v = (seg.get("variants") or {}).get(variant)
+            if v and v.get("en"):
+                en_text = v["en"]
+        pieces.append(en_text + sep)
     body = "".join(pieces)
     wrapper = doc.get("copyWrapper")
     if isinstance(wrapper, list) and len(wrapper) == 2:
@@ -220,6 +248,17 @@ def build_ai_slices(data: dict) -> None:
                 _full_doc_en(doc),
                 "```",
                 "",
+            ])
+            if any((seg.get("variants") or {}).get("winSafe") for seg in doc["segments"]):
+                d_lines.extend([
+                    "## Windows / PowerShell 安全版（Verbatim English）",
+                    "",
+                    "```text",
+                    _full_doc_en(doc, "winSafe"),
+                    "```",
+                    "",
+                ])
+            d_lines.extend([
                 "## 中文精译与批注",
                 "",
             ])
@@ -239,7 +278,8 @@ def build_ai_slices(data: dict) -> None:
                 d_lines.append("")
 
         if doc.get("templates"):
-            d_lines.extend([f"## {len(doc['templates'])} 套即用模板", ""])
+            tpl_heading = doc.get("templatesHeading") or f"{len(doc['templates'])} 套即用模板"
+            d_lines.extend([f"## {tpl_heading}", ""])
             for tpl in doc["templates"]:
                 d_lines.append(f"### {tpl['title']}")
                 d_lines.append(f"- 适用：{tpl['useCase']}")
@@ -295,12 +335,15 @@ def build_ai_slices(data: dict) -> None:
     res_grouped: dict[str, list[dict]] = {}
     for r in data["resources"]:
         res_grouped.setdefault(r["category"], []).append(r)
-    r_lines = [f"# 前端 UI 与动效参考库（{len(data['resources'])} 个）", ""]
+    native_cnt = sum(1 for r in data["resources"] if r.get("isNative"))
+    third_cnt = len(data["resources"]) - native_cnt
+    r_lines = [f"# 原生 Web 能力（{native_cnt}）与前端 UI/动效参考库（{third_cnt}）", ""]
     for cat, cat_items in res_grouped.items():
         r_lines.extend([f"## {cat} ({len(cat_items)})", ""])
         for r in cat_items:
+            kind = "零依赖原生" if r.get("isNative") else "第三方库"
             r_lines.extend([
-                f"### {r['name']}",
+                f"### {r['name']}（{kind}）",
                 f"- URL: {r['url']}",
                 f"- 技术栈: {r['stack']}",
                 f"- 简介: {r['summary']}",
@@ -334,8 +377,8 @@ def build_ai_slices(data: dict) -> None:
         "- [工程与系统核心术语 (12 词)](./ai/lexicon/core12.md): 游戏手感、界面体验与系统正确性（含 vacuously true 与 linearizability）",
         "- [分析与批判思维术语 (12 词)](./ai/lexicon/think12.md): 评测防伪与架构决策思维（含 Goodhart's Law、Chesterton's Fence 等）",
         "",
-        f"## 前端 UI 与动效参考库 ({len(data['resources'])})",
-        "- [14 个前端 UI、动效与画布参考库](./ai/resources.md): Tone UI、AffectUI、Remotion Skills、Motion、Anime.js、Lottie、Manim、Motion Canvas、Konva 等链接与调用指令",
+        f"## 原生 Web 能力与前端 UI 参考库 ({len(data['resources'])})",
+        "- [6 项零依赖原生 Web 能力 + 14 个前端 UI、动效与画布参考库](./ai/resources.md): <dialog>、Popover、<details>、light-dark()、content-visibility: auto、View Transitions 以及 Tone UI、AffectUI、Remotion Skills、Motion、Anime.js、Lottie、Manim、Motion Canvas、Konva 等链接与前置门槛指令",
     ])
     _write_md(LLMS_TXT, "\n".join(llms_lines))
     print(f"Built {LLMS_TXT} ({LLMS_TXT.stat().st_size} bytes) + AI slices under {AI_DIR}")

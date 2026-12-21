@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Agent 提示词与协作心法 Wiki",
-    "subtitle": "8 篇精读、221 条精准术语、14 个前端参考库与 5 组张力提炼",
-    "updatedAt": "2026-12-17",
+    "subtitle": "8 篇精读、221 条精准术语、6 项原生 Web 能力 + 14 个参考库与 5 组张力提炼",
+    "updatedAt": "2026-12-21",
     "sourcesCount": 13
   },
   "overview": {
@@ -267,6 +267,15 @@
         "keyPitfall": "过度提前堆砌插件与超长 `AGENTS.md`，却不先裸跑观察真实失败模式。"
       },
       {
+        "source": "工具型前端 UI 交互验收四步模板",
+        "docId": "poteto-playbook",
+        "target": "#doc/poteto-playbook#tpl-15",
+        "placement": "前端交付验收模板",
+        "whenToUse": "交付工具型前端页面、交互表单、导出器或静态站点前，逐条完成消费端格式、真实读写、防呆状态与双视口亮暗色截图验收。",
+        "whenNotToUse": "纯后端脚本或主功能尚未跑通的早期原型草稿。",
+        "keyPitfall": "切忌只靠肉眼看代码或只跑构建就宣称前端已修好，必须真点按钮回读剪贴板/导出物并核查双视口对比度。"
+      },
+      {
         "source": "221 词精准术语词典（工程 12 + 架构 120 + Vibe 85 + 思维 12，去重）",
         "docId": "lexicon",
         "placement": "高频词汇弹药库",
@@ -291,10 +300,10 @@
         "keyPitfall": "防绕过 CI 需留出人类 CODEOWNERS 审批升级口子，否则合法更新 Lint 规则也会被卡死。"
       },
       {
-        "source": "14 个前端 UI 与动效参考库",
+        "source": "前端原生 Web 能力（6）与参考库（14）",
         "docId": "resources",
         "placement": "前端与动效外挂文档库",
-        "whenToUse": "开发前端组件、微交互动效、2D/3D 画布或程序化视频时，挑 1 个对口仓库直接贴给 Agent 阅读与遵循。",
+        "whenToUse": "开发前端组件、微交互动效、2D/3D 画布或程序化视频时，优先查看 6 项零依赖原生 Web 能力；确认原生无法实现后，再挑 1 个对口第三方仓库贴给 Agent 阅读与遵循。",
         "whenNotToUse": "普通信息页切忌同时引入多个重型动画或画布引擎导致包体积膨胀。",
         "keyPitfall": "先让 Agent 核对当前已安装版本文档，不要凭旧记忆混用不同大版本的 API。"
       }
@@ -384,7 +393,14 @@
           "en": "In the shell, chain dependent steps with `&&` and independent checks with `;` so execution, validation, and status or diff checks happen in a single command across all affected targets; when a command fails, fix all reported errors before re-running.",
           "zh": "在终端中，用 `&&` 串联有先后依赖的步骤，用 `;` 合并互不依赖的检查，从而用单条命令对所有受影响目标完成执行、校验与状态/差异检查；命令报错时，先把报出的全部错误修完再重新运行。",
           "note": "注意兼容坑：`;` 会让最终退出码只反映最后一条命令；Windows 旧版 PowerShell 5.1 不支持 `&&`。",
-          "joinAfter": " "
+          "joinAfter": " ",
+          "variants": {
+            "winSafe": {
+              "en": "In the shell, chain dependent steps using your active shell's fail-fast syntax (on Windows PowerShell, set `$ErrorActionPreference = 'Stop'` and check `$LASTEXITCODE` after external commands rather than assuming POSIX chaining operators), and run independent checks without swallowing non-zero exit codes from earlier commands; when a command fails, fix all reported errors before re-running.",
+              "zh": "在终端中，按当前 Shell 的 fail-fast 语法串联有先后依赖的步骤（在 Windows PowerShell 环境下通过 `$ErrorActionPreference = 'Stop'` 并在外部命令后显式检查 `$LASTEXITCODE` 来做到报错即停，不假定支持 POSIX 链式操作符），运行互不依赖的检查时汇总并保留每一项的非零退出码，绝不吞掉前序错误；命令报错时，先把报出的全部错误修完再重新运行。",
+              "note": "Windows 安全版移除了硬编码链式操作符与会吞退出码的分号拼接，适配 Windows PowerShell 5.1/7 及跨平台 Agent 规则。"
+            }
+          }
         },
         {
           "id": "we-5",
@@ -981,6 +997,13 @@
           "useCase": "多人或多 Agent 改过很久的老代码库，到处是临时绕路写法和过时注释，新 AI 老是照抄坏代码",
           "dontUse": "还在快速搭架子的早期草稿项目，没必要花时间清扫。",
           "prompt": "先别加新功能。去翻一下最近的代码提交记录（git log）、修过的 Bug 和评审意见，找出我们和 AI 反复踩过哪些同样的坑：\n1. 把只复述代码的废话注释删掉，把真正重要的提醒改成自动检查规则或类型限制；\n2. 找出那些靠临时凑合绕过去的写法，列一个清单告诉我哪些可以直接删掉、哪些需要理顺结构。确认后一小步一小步改，每一步都拿出实跑证据。"
+        },
+        {
+          "id": "tpl-15",
+          "title": "15. 工具型前端 UI 交互验收四步模板",
+          "useCase": "交付工具型前端页面、交互组件、导出器或静态站点前，用真实端到端操作与双视口截图闭环验收，补齐后端向精读的前端交付断档",
+          "dontUse": "纯后端无界面脚本，或主流程尚未搭完的一次性草稿",
+          "prompt": "交付本前端页面/交互改动前，必须按以下 4 步拿实跑证据验收（禁止只看源码或单测就宣称完成）：\n1. 核对真实消费端格式：把复制或导出的文本、JSON、Markdown 或文件真实粘贴/导入目标软件，确认不会报错、不发生重名冲突、不混入无效本机路径或乱码。\n2. 真实端到端读写：在浏览器中真实点击触发按钮，并回读剪贴板内容、下载产物或持久化状态，禁止凭肉眼读代码推断“应该生效”。\n3. 状态与防呆：慢操作必须提供等待态并防重复提交；高成本或破坏性操作必须支持撤销或二次确认；易踩坑边界写成代码或校验脚本预警，不靠口头提醒。\n4. 桌面 + 移动端双视口截图审查：至少在桌面端（1440×900）和移动端（390×844）实拍检查布局遮挡、横向溢出与亮/暗色文字对比度，确认控制台 0 报错。"
         }
       ],
       "leverageLadder": [
@@ -1216,6 +1239,16 @@
         {
           "title": "@alexlavaee 形式化工具链 #3 · 经验测试与形式化互补",
           "body": "实证测试依然不可替代，用来补齐形式化建模覆盖不到的环境与外部依赖缺口；随着核心模块逐步完成形式化证明，可以安全地淘汰部分已被证明覆盖的冗余旧测试。"
+        }
+      ],
+      "templatesHeading": "轻量个人 / 前端项目版模板",
+      "templates": [
+        {
+          "id": "gpl-lite",
+          "title": "轻量黄金路径锁定（个人 / 前端项目版）",
+          "useCase": "个人工具、静态站点或中小前端项目：不强制上 TLA+/TLC 与复杂 ADR，用最小成本守住核心主链路",
+          "dontUse": "多人协作的高风险计费、权限或复杂分布式状态机（请改用上方完整 7 步生产版）",
+          "prompt": "目标：为当前个人/前端项目建立轻量防回归护栏（不上 TLA+/TLC 与复杂 ADR）。\n1. 列出 3 条黄金用户路径：写明用户最高频、最不能坏的 3 条核心操作链路及各自负责的源码文件。\n2. 跑真实端到端断言：每条路径用浏览器或自动化脚本真实点击/输入并回读结果（DOM、剪贴板、导出物或响应），给出明确 Pass/Fail 实跑证据。\n3. 把重复坑固化成脚本：凡踩过两次的坑（数据缺字段、链接失效、隐私泄露、窄屏遮挡、构建漂移），直接写进 build/verify 校验脚本，不再只写文档口头提醒。\n4. 精简入口说明：在 README 或 AGENTS.md 里只保留这 3 条路径清单和 1 条必跑校验命令，确保改坏核心路径时校验自动报错。"
         }
       ]
     }
@@ -1455,7 +1488,8 @@
       "zh": "便当盒网格",
       "scenario": "官网特性页、仪表盘、功能总览",
       "effect": "苹果官网那种大小不一、错落有致的卡片布局",
-      "promptExample": "用 Bento Grid 布局重构首页特性区，主推模块占 2x2 大卡，其余辅模块按 1x1 和 2x1 错落排列。"
+      "promptExample": "用 Bento Grid 布局重构首页特性区，主推模块占 2x2 大卡，其余辅模块按 1x1 和 2x1 错落排列。",
+      "preview": "bento"
     },
     {
       "id": "term-14",
@@ -1471,7 +1505,8 @@
       "zh": "毛玻璃拟态",
       "scenario": "浮层卡片、顶栏导航、控制面板",
       "effect": "半透明磨砂玻璃质感",
-      "promptExample": "将顶部导航和悬浮卡片做成 Glassmorphism 风格，使用半透明背景、backdrop-filter 模糊和 1px 浅色半透明描边。"
+      "promptExample": "将顶部导航和悬浮卡片做成 Glassmorphism 风格，使用半透明背景、backdrop-filter 模糊和 1px 浅色半透明描边。",
+      "preview": "glass"
     },
     {
       "id": "term-15",
@@ -1487,7 +1522,8 @@
       "zh": "新拟态",
       "scenario": "音乐播放器控件、开关面板、极简工具",
       "effect": "按钮像是从背景中浮出来的柔和立体效果",
-      "promptExample": "为控制面板按钮采用柔和的 Neumorphism 风格，通过同色系双侧浅深阴影做出凹凸立体感，同时保证焦点态对比度。"
+      "promptExample": "为控制面板按钮采用柔和的 Neumorphism 风格，通过同色系双侧浅深阴影做出凹凸立体感，同时保证焦点态对比度。",
+      "preview": "neumorph"
     },
     {
       "id": "term-16",
@@ -1503,7 +1539,8 @@
       "zh": "黏土拟态",
       "scenario": "休闲应用、3D 引导卡片、插画图标",
       "effect": "像黏土捏出来一样的圆润立体效果",
-      "promptExample": "把功能引导卡片做成 Claymorphism 质感，采用大圆角、柔和外投影与双层内阴影营造温润充气感。"
+      "promptExample": "把功能引导卡片做成 Claymorphism 质感，采用大圆角、柔和外投影与双层内阴影营造温润充气感。",
+      "preview": "clay"
     },
     {
       "id": "term-17",
@@ -1519,7 +1556,8 @@
       "zh": "新粗野主义",
       "scenario": "创意工具、独立产品页、活动专题",
       "effect": "粗黑边框、高饱和色彩、硬阴影",
-      "promptExample": "整体页面采用 Neobrutalism 视觉风格，使用 2px 纯黑实线边框、高饱和撞色块和无模糊的 4px 偏移硬阴影。"
+      "promptExample": "整体页面采用 Neobrutalism 视觉风格，使用 2px 纯黑实线边框、高饱和撞色块和无模糊的 4px 偏移硬阴影。",
+      "preview": "brutal"
     },
     {
       "id": "term-18",
@@ -1535,7 +1573,8 @@
       "zh": "网格渐变",
       "scenario": "Hero 背景、品牌展示卡片、登录页",
       "effect": "多团颜色自然融合的网格渐变",
-      "promptExample": "用多控制点柔和融合的 Mesh Gradient 作为首屏背景，避免生硬的线性双色渐变。"
+      "promptExample": "用多控制点柔和融合的 Mesh Gradient 作为首屏背景，避免生硬的线性双色渐变。",
+      "preview": "mesh"
     },
     {
       "id": "term-19",
@@ -1551,7 +1590,8 @@
       "zh": "极光渐变",
       "scenario": "AI 产品首页、主题背景、暗色看板",
       "effect": "像极光一样流动的渐变背景",
-      "promptExample": "在深色背景底层加入缓慢漂移的 Aurora Gradient 光带，透明度控制在柔和不抢正文可读性的范围。"
+      "promptExample": "在深色背景底层加入缓慢漂移的 Aurora Gradient 光带，透明度控制在柔和不抢正文可读性的范围。",
+      "preview": "aurora"
     },
     {
       "id": "term-20",
@@ -1567,7 +1607,8 @@
       "zh": "胶片颗粒",
       "scenario": "摄影集、复古编辑风网页、海报背景",
       "effect": "细微的电影胶片颗粒感",
-      "promptExample": "在纯色或渐变背景上叠加一层低透明度的 SVG噪点 Film Grain 纹理，消除大面积色块的电子塑料感。"
+      "promptExample": "在纯色或渐变背景上叠加一层低透明度的 SVG噪点 Film Grain 纹理，消除大面积色块的电子塑料感。",
+      "preview": "grain"
     },
     {
       "id": "term-21",
@@ -1583,7 +1624,8 @@
       "zh": "半调网点",
       "scenario": "漫画/海报风专题、图片遮罩、装饰纹理",
       "effect": "由大小不同的圆点组成的复古印刷效果",
-      "promptExample": "在配图阴影和装饰角标处使用 CSS 径向渐变实现 Halftone 网点过渡纹理。"
+      "promptExample": "在配图阴影和装饰角标处使用 CSS 径向渐变实现 Halftone 网点过渡纹理。",
+      "preview": "halftone"
     },
     {
       "id": "term-22",
@@ -1599,7 +1641,8 @@
       "zh": "双色调",
       "scenario": "团队头像、文章封面、品牌统一配图",
       "effect": "用两种主色重新渲染整张图片",
-      "promptExample": "将展示区配图统一处理为品牌主色与深底色构成的 Duotone 双色调滤镜效果。"
+      "promptExample": "将展示区配图统一处理为品牌主色与深底色构成的 Duotone 双色调滤镜效果。",
+      "preview": "duotone"
     },
     {
       "id": "term-23",
@@ -1615,7 +1658,8 @@
       "zh": "发光效果",
       "scenario": "主按钮强调、状态指示、暗色模式高光",
       "effect": "元素边缘向外散发柔和光芒",
-      "promptExample": "为主操作按钮的悬浮态添加克制的 Glow Effect 外发光，扩散半径贴合按钮颜色且不过度刺眼。"
+      "promptExample": "为主操作按钮的悬浮态添加克制的 Glow Effect 外发光，扩散半径贴合按钮颜色且不过度刺眼。",
+      "preview": "glow"
     },
     {
       "id": "term-24",
@@ -1631,7 +1675,8 @@
       "zh": "内阴影",
       "scenario": "输入框、凹槽进度条、按下状态",
       "effect": "元素内部向下凹陷的阴影",
-      "promptExample": "给输入框和开关轨道加上轻微的 Inner Shadow，让交互控件与背景之间呈现自然的层级凹陷感。"
+      "promptExample": "给输入框和开关轨道加上轻微的 Inner Shadow，让交互控件与背景之间呈现自然的层级凹陷感。",
+      "preview": "inner-shadow"
     },
     {
       "id": "term-25",
@@ -1647,7 +1692,8 @@
       "zh": "多层阴影",
       "scenario": "模态框、悬浮卡片、下拉菜单",
       "effect": "多层不同浓度的阴影营造真实空间感",
-      "promptExample": "不要用单层生硬投影，改用 3 层递进透明度和扩散半径的 Layered Shadows 模拟自然环境光阴影。"
+      "promptExample": "不要用单层生硬投影，改用 3 层递进透明度和扩散半径的 Layered Shadows 模拟自然环境光阴影。",
+      "preview": "layered-shadow"
     },
     {
       "id": "term-26",
@@ -1679,7 +1725,8 @@
       "zh": "背景模糊",
       "scenario": "吸顶导航栏、弹窗遮罩、侧边抽屉",
       "effect": "面板后面的背景被模糊处理",
-      "promptExample": "给吸顶顶栏和搜索弹窗遮罩加上 Backdrop Blur，保证滚动时底层文字透出但不干扰阅读。"
+      "promptExample": "给吸顶顶栏和搜索弹窗遮罩加上 Backdrop Blur，保证滚动时底层文字透出但不干扰阅读。",
+      "preview": "backdrop-blur"
     },
     {
       "id": "term-28",
@@ -1711,7 +1758,8 @@
       "zh": "渐变边框",
       "scenario": "会员卡片、重点推荐框、AI 输入框",
       "effect": "边框呈现连续变化的渐变色",
-      "promptExample": "给核心输入框做 1px 细腻的 Gradient Border，聚焦时边框光泽平滑流转。"
+      "promptExample": "给核心输入框做 1px 细腻的 Gradient Border，聚焦时边框光泽平滑流转。",
+      "preview": "gradient-border"
     },
     {
       "id": "term-30",
@@ -1743,7 +1791,8 @@
       "zh": "色差效果",
       "scenario": "故障转场、镜头冲击、潮流视觉封面",
       "effect": "画面边缘出现轻微的红蓝色分离",
-      "promptExample": "在转场瞬间或悬停 Glitch 标题时加入微弱的 1–2px Chromatic Aberration 红蓝通道偏移，静态时保持归位。"
+      "promptExample": "在转场瞬间或悬停 Glitch 标题时加入微弱的 1–2px Chromatic Aberration 红蓝通道偏移，静态时保持归位。",
+      "preview": "chromatic"
     },
     {
       "id": "term-32",
@@ -1983,7 +2032,8 @@
       "zh": "悬停抬升",
       "scenario": "可点击文章卡、功能入口卡",
       "effect": "鼠标悬停时卡片轻微抬升",
-      "promptExample": "为可点击卡片增加 2px 向上位移与阴影加深的 Hover Lift 反馈，明确暗示可点击。"
+      "promptExample": "为可点击卡片增加 2px 向上位移与阴影加深的 Hover Lift 反馈，明确暗示可点击。",
+      "preview": "hover-lift"
     },
     {
       "id": "term-47",
@@ -2303,7 +2353,8 @@
       "zh": "渐变文字",
       "scenario": "大号数字指标、品牌 Slogan 高亮词",
       "effect": "文字内部呈现渐变色",
-      "promptExample": "仅在 Hero 主标题的 1–2 个核心词上使用 background-clip: text 实现 Gradient Text 高亮，正文保持高对比纯色。"
+      "promptExample": "仅在 Hero 主标题的 1–2 个核心词上使用 background-clip: text 实现 Gradient Text 高亮，正文保持高对比纯色。",
+      "preview": "gradient-text"
     },
     {
       "id": "term-67",
@@ -4859,6 +4910,78 @@
   ],
   "resources": [
     {
+      "id": "native-01",
+      "num": "N1",
+      "name": "<dialog>",
+      "category": "零依赖原生 Web 能力",
+      "isNative": true,
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog",
+      "stack": "HTML Native · Top Layer · Modal",
+      "summary": "浏览器原生模态/非模态对话框元素，内置顶层渲染（top layer）、页面惰性锁定、::backdrop 遮罩、Esc 关闭与焦点自动归还。",
+      "bestFor": "确认弹窗、表单弹窗、登录框或需要阻断背景交互的模态面板，替代手写 Portal 与焦点陷阱",
+      "agentPrompt": "请优先使用原生 <dialog> 实现弹窗：通过 showModal() 或 command=\"show-modal\" 打开，样式化 ::backdrop 并在 dialog:modal 与 dialog::backdrop 上设置 overscroll-behavior: contain 防背景穿透滚动；关闭按钮使用 <form method=\"dialog\"> 或 command=\"close\"，需要点外部关闭时渐进增强 closedby=\"any\"。不要重复手写 role=\"dialog\"、aria-modal 或焦点陷阱。"
+    },
+    {
+      "id": "native-02",
+      "num": "N2",
+      "name": "Popover",
+      "category": "零依赖原生 Web 能力",
+      "isNative": true,
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Popover_API",
+      "stack": "HTML Native · Top Layer · Light Dismiss",
+      "summary": "原生顶层轻浮层 API，支持 popover=\"auto\" 点击外部与按 Esc 自动收起，无需 z-index 层级争抢或全局 click 监听。",
+      "bestFor": "下拉菜单、操作浮层、工具提示（tooltip）、信息卡片与非阻断式侧边面板",
+      "agentPrompt": "请优先使用原生 Popover API 实现轻浮层：按需选用 popover=\"auto\"（自动轻关闭）或 popover=\"manual\"（手动关闭），用 popovertarget 或 commandfor 声明式关联触发按钮（不要在同一个按钮上混用两者），借助顶层渲染避免 z-index 堆叠；仅在目标浏览器确实低于 Baseline 支持范围时按特性检测按需加载 polyfill。"
+    },
+    {
+      "id": "native-03",
+      "num": "N3",
+      "name": "<details>",
+      "category": "零依赖原生 Web 能力",
+      "isNative": true,
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details",
+      "stack": "HTML Native · Disclosure · Accordion",
+      "summary": "零 JS 原生折叠披露元素，自带键盘可达性与展开状态语义；给多个 <details> 设置相同 name 即可实现互斥手风琴。",
+      "bestFor": "FAQ 折叠项、高级选项渐进展示、排障详情与互斥手风琴列表",
+      "agentPrompt": "请优先使用原生 <details> 与 <summary> 实现折叠区：需要互斥手风琴时给同组元素设置相同的 name 属性，利用原生 [open] 状态与 ::details-content 做样式和展开过渡，并保留浏览器自带的键盘与无障碍语义，不要用 div + click 手搓折叠组件。"
+    },
+    {
+      "id": "native-04",
+      "num": "N4",
+      "name": "light-dark()",
+      "category": "零依赖原生 Web 能力",
+      "isNative": true,
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark",
+      "stack": "CSS Color · color-scheme",
+      "summary": "结合 color-scheme 自动在亮色与暗色值间切换的原生 CSS 颜色函数，同步适配原生滚动条、表单控件与默认画布背景。",
+      "bestFor": "亮暗双主题配色令牌、局部亮/暗色代码块、滚动条与表单控件色彩统一",
+      "agentPrompt": "请优先使用原生亮暗色能力：在 <head> 添加 <meta name=\"color-scheme\" content=\"light dark\">，在 :root 声明 color-scheme: light dark（或随主题切换 light/dark），并用 light-dark(亮色值, 暗色值) 定义语义色令牌，让原生滚动条与控件同步适配；如需兼容旧浏览器，先定义基础自定义属性并在 prefers-color-scheme 下兜底。"
+    },
+    {
+      "id": "native-05",
+      "num": "N5",
+      "name": "content-visibility: auto",
+      "category": "零依赖原生 Web 能力",
+      "isNative": true,
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/content-visibility",
+      "stack": "CSS Containment · Rendering Perf",
+      "summary": "跳过视口外重型区块的布局与绘制计算，显著缩短长列表、文档流与复杂看板的渲染耗时。",
+      "bestFor": "首屏以下的长卡片列表、历史记录流、评论区与重型折叠区块",
+      "agentPrompt": "请仅对首屏以下的独立重型区块或长列表项应用 content-visibility: auto（切勿加在首屏可见元素上），并且必须配对 contain-intrinsic-size: auto none auto <预估高度> 防止滚动条跳动与布局偏移；上线前用纯键盘 Tab 顺序验证跨视口外元素的焦点可达性。"
+    },
+    {
+      "id": "native-06",
+      "num": "N6",
+      "name": "View Transitions",
+      "category": "零依赖原生 Web 能力",
+      "isNative": true,
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API",
+      "stack": "Web API · SPA / MPA Transitions",
+      "summary": "浏览器原生视图过渡 API，用 document.startViewTransition() 自动捕获前后快照并补间共享元素的位置、尺寸与交叉淡入。",
+      "bestFor": "单页视图切换、列表项到详情页的共享元素平滑变形与状态筛选重排过渡",
+      "agentPrompt": "请优先用 View Transitions API 做视图切换：先检测 document.startViewTransition 是否可用（不支持时直接执行 DOM 更新降级），确保每次快照中每个 view-transition-name 全局唯一并在 transition.finished 后清理临时名称；尊重 prefers-reduced-motion 禁用动画，并在过渡结束后将焦点程序化移至新视图标题。"
+    },
+    {
       "id": "res-01",
       "num": "01",
       "name": "Tone UI (For AI)",
@@ -4867,7 +4990,8 @@
       "stack": "React · Base UI · Tailwind v4 · AI Skills",
       "summary": "基于 Base UI 与 Tailwind CSS v4 的 React 设计系统（OKLCH 90/9/1 配色、中文排版、触感弹簧与纯 CSS 磨砂玻璃），专门提供 For AI 文档分块、Skill 与路由协议，方便 Agent 读取轻量 API 卡片并做 UI 规范扫描修复。",
       "bestFor": "需要精致中文排版与设计一致性的 React 应用，直接喂给 Agent 对齐设计语言",
-      "agentPrompt": "请先阅读 https://tonenote.chendahuang.com/zh/ai 中的 For AI 接入协议与组件卡片规范，再按 Tone UI 的 OKLCH 色彩与间距体系构建当前界面。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请先阅读 https://tonenote.chendahuang.com/zh/ai 中的 For AI 接入协议与组件卡片规范，再按 Tone UI 的 OKLCH 色彩与间距体系构建当前界面。",
+      "isNative": false
     },
     {
       "id": "res-02",
@@ -4878,7 +5002,8 @@
       "stack": "React · Single-File TSX · shadcn / MCP",
       "summary": "专为 AI Agent 产品打造的开源 React 组件库，提供 Agent 树、工具调用卡片、执行轨迹、交接状态、人工审批闸门、任务队列与活动监控等单文件 .tsx 组件，支持 shadcn CLI 或 MCP 接入。",
       "bestFor": "搭建 AI Agent 控制台、工具调用回放、人工审批流与工作流可视化界面",
-      "agentPrompt": "请参考 https://github.com/flohoeller/affectui 的单文件组件设计，为当前 Agent 界面实现工具调用状态、执行轨迹与人工审批确认组件。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/flohoeller/affectui 的单文件组件设计，为当前 Agent 界面实现工具调用状态、执行轨迹与人工审批确认组件。",
+      "isNative": false
     },
     {
       "id": "res-03",
@@ -4889,7 +5014,8 @@
       "stack": "Remotion · React · SKILL.md",
       "summary": "Remotion 官方开源的 Agent Skills 规则包，包含 /remotion-best-practices、/remotion-markup、/remotion-studio 与 /remotion-render，直接教会 AI 编程助手用 React 规范编写与渲染程序化视频。",
       "bestFor": "让 Agent 零踩坑开发 Remotion 程序化视频项目、片头动画与数据可视化视频",
-      "agentPrompt": "请先查阅或安装 https://github.com/remotion-dev/skills 中的 Remotion 最佳实践技能，再按其时间轴、动效与渲染规范编写本项目的 React 视频组件。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请先查阅或安装 https://github.com/remotion-dev/skills 中的 Remotion 最佳实践技能，再按其时间轴、动效与渲染规范编写本项目的 React 视频组件。",
+      "isNative": false
     },
     {
       "id": "res-04",
@@ -4900,7 +5026,8 @@
       "stack": "JS / React / Vue · Spring · Scroll",
       "summary": "现代 Web 与 React 主流声明式交互动效库，支持物理弹簧动画、共享元素与布局平滑过渡（Layout / FLIP）、手势拖拽以及硬件加速的滚动驱动动画。",
       "bestFor": "React / Web 应用中的界面转场、弹簧反馈、卡片重排与滚动联动动效",
-      "agentPrompt": "请参考 https://github.com/motiondivision/motion 的最新 API，用声明式弹簧动画与布局过渡为当前组件实现顺滑交互，并尊重 prefers-reduced-motion。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/motiondivision/motion 的最新 API，用声明式弹簧动画与布局过渡为当前组件实现顺滑交互，并尊重 prefers-reduced-motion。",
+      "isNative": false
     },
     {
       "id": "res-05",
@@ -4911,7 +5038,8 @@
       "stack": "JavaScript · Timeline · SVG / CSS",
       "summary": "轻量且表现力极强的 JavaScript 时间轴动画引擎，一套 API 同时驱动 CSS 属性、SVG 路径形变、DOM 属性和 JS 数值对象，擅长交错入场（Stagger）与复杂编排动效。",
       "bestFor": "不依赖框架的精细时间轴编排、SVG 描边/形变动画与列表交错入场",
-      "agentPrompt": "请查阅 https://github.com/juliangarnier/anime 的时间轴与 stagger 写法，为当前页面编排一套轻量、节奏紧凑的入场与 SVG 动效。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请查阅 https://github.com/juliangarnier/anime 的时间轴与 stagger 写法，为当前页面编排一套轻量、节奏紧凑的入场与 SVG 动效。",
+      "isNative": false
     },
     {
       "id": "res-06",
@@ -4922,7 +5050,8 @@
       "stack": "JavaScript · SVG / Canvas · AE JSON",
       "summary": "Airbnb 开源的矢量动画播放引擎，直接在 Web 端高保真渲染设计师从 After Effects 导出的 Bodymovin JSON 动效，支持播放控制、分段循环与交互触发。",
       "bestFor": "复杂品牌插画微动效、空状态动画与图标反馈（由设计师导出 JSON 交付）",
-      "agentPrompt": "请参考 https://github.com/airbnb/lottie-web 的文档封装按需加载的 Lottie 播放组件，支持悬停/状态触发分段播放并在卸载时彻底销毁实例防内存泄漏。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/airbnb/lottie-web 的文档封装按需加载的 Lottie 播放组件，支持悬停/状态触发分段播放并在卸载时彻底销毁实例防内存泄漏。",
+      "isNative": false
     },
     {
       "id": "res-07",
@@ -4933,7 +5062,8 @@
       "stack": "JavaScript · Zero-Dep Tweening",
       "summary": "极简零依赖的底层 JavaScript 补间（Tweening）引擎，专注高精度数值插值与缓动计算，完全不绑定 DOM 或特定渲染层，适合嵌入自定义动画循环。",
       "bestFor": "需要极轻量纯数值插值的 Canvas、WebGL、音频参数或自研动效引擎",
-      "agentPrompt": "请参考 https://github.com/jeremyckahn/shifty 的纯数值补间 API，在不引入重型 UI 动效框架的前提下为当前渲染循环实现平滑缓动插值。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/jeremyckahn/shifty 的纯数值补间 API，在不引入重型 UI 动效框架的前提下为当前渲染循环实现平滑缓动插值。",
+      "isNative": false
     },
     {
       "id": "res-08",
@@ -4944,7 +5074,8 @@
       "stack": "JavaScript · Chained Tween · Canvas",
       "summary": "经典的链式补间与时间轴动画库（.to().wait().call() 语法），可对任意 JS 对象数值与 CSS 属性做顺序编排，与 EaselJS / Canvas 互动项目配合紧密。",
       "bestFor": "H5 互动营销页、Canvas 小游戏与多步骤顺序回调动画编排",
-      "agentPrompt": "请参考 https://github.com/CreateJS/TweenJS 的链式补间语法，把当前多阶段 Canvas 动画拆成清晰的顺序时间轴并在结束时清理监听。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/CreateJS/TweenJS 的链式补间语法，把当前多阶段 Canvas 动画拆成清晰的顺序时间轴并在结束时清理监听。",
+      "isNative": false
     },
     {
       "id": "res-09",
@@ -4955,7 +5086,8 @@
       "stack": "Python · Math & Tech Animation",
       "summary": "社区维护的 Python 数学与技术讲解动画引擎（3Blue1Brown 同源），通过纯代码精确编排公式推导、几何变换、数据结构演进与高分辨率教学视频。",
       "bestFor": "算法原理演示、数学公式推导、技术科普视频与可复现的代码动画",
-      "agentPrompt": "请参考 https://github.com/ManimCommunity/manim 的最新社区版 API，用 Python 编写一个可独立渲染的 Manim Scene 来可视化当前算法或架构流程。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/ManimCommunity/manim 的最新社区版 API，用 Python 编写一个可独立渲染的 Manim Scene 来可视化当前算法或架构流程。",
+      "isNative": false
     },
     {
       "id": "res-10",
@@ -4966,7 +5098,8 @@
       "stack": "TypeScript · Generator Timeline · 2D",
       "summary": "基于 TypeScript 生成器（yield*）语法的程序化 2D 动画引擎与可视化预览编辑器，把代码精确控制与时间轴实时调试结合起来。",
       "bestFor": "软件架构原理讲解、UI 演进演示、技术发布视频与高精度 2D 动态信息图",
-      "agentPrompt": "请参考 https://github.com/motion-canvas/motion-canvas 的 TypeScript 生成器语法编写 2D 讲解动画场景，合理拆分组件与节拍标记方便时间轴微调。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/motion-canvas/motion-canvas 的 TypeScript 生成器语法编写 2D 讲解动画场景，合理拆分组件与节拍标记方便时间轴微调。",
+      "isNative": false
     },
     {
       "id": "res-11",
@@ -4977,7 +5110,8 @@
       "stack": "HTML5 2D Canvas · React / Vue",
       "summary": "高性能 HTML5 2D Canvas 场景图框架，内置多图层管理、精准图形事件命中、节点拖拽缩放变换器（Transformer）与滤镜，支持桌面与移动端交互。",
       "bestFor": "在线白板、可视化画布编辑器、图片标注工具、拓扑图与交互式设计器",
-      "agentPrompt": "请参考 https://github.com/konvajs/konva 构建 2D 交互画布，合理分层（静态背景层与动态交互层分离）并支持节点拖拽、框选缩放与画布导出。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/konvajs/konva 构建 2D 交互画布，合理分层（静态背景层与动态交互层分离）并支持节点拖拽、框选缩放与画布导出。",
+      "isNative": false
     },
     {
       "id": "res-12",
@@ -4988,7 +5122,8 @@
       "stack": "JavaScript · SVG / Canvas / WebGL",
       "summary": "渲染器无关的 2D 矢量绘图与动画 API，同一套场景树代码可无缝切换 SVG、Canvas 2D 与 WebGL 后端，专注简洁优雅的矢量几何与动态图形创作。",
       "bestFor": "动态几何图形、生成艺术背景、可切换 SVG/Canvas 渲染后端的 2D 可视化",
-      "agentPrompt": "请参考 https://github.com/jonobr1/two.js 的矢量场景树 API 实现当前 2D 动态图形，保证渲染器可在 SVG 与 Canvas 之间无痛切换。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/jonobr1/two.js 的矢量场景树 API 实现当前 2D 动态图形，保证渲染器可在 SVG 与 Canvas 之间无痛切换。",
+      "isNative": false
     },
     {
       "id": "res-13",
@@ -4999,7 +5134,8 @@
       "stack": "HTML Web Components · Three.js · CSS3D",
       "summary": "用标准 HTML 自定义元素声明式编写 GPU 加速 3D/2D 场景的开源工具集，底层融合 Three.js WebGL 与 CSS3D，可将普通 DOM 元素与 3D 模型混排且跨框架通用。",
       "bestFor": "无需手写繁琐 Three.js 样板代码的声明式 3D 网页、DOM 与 3D 混排展示",
-      "agentPrompt": "请参考 https://github.com/lume/lume 的声明式自定义元素语法搭建 3D 场景，把常规 HTML 界面元素与 3D 空间光影自然融合，并做好低配设备降级。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/lume/lume 的声明式自定义元素语法搭建 3D 场景，把常规 HTML 界面元素与 3D 空间光影自然融合，并做好低配设备降级。",
+      "isNative": false
     },
     {
       "id": "res-14",
@@ -5010,7 +5146,8 @@
       "stack": "JavaScript · Pure JS GIF Encoder",
       "summary": "极速纯 JavaScript GIF 编码器，零原生依赖、体积极小，可在浏览器或 Node.js 环境直接将 Canvas 像素帧实时量化调色板并编码导出为 GIF 文件。",
       "bestFor": "前端画布录屏导出 GIF、动效预览生成与浏览器端离线动图制作工具",
-      "agentPrompt": "请参考 https://github.com/mattdesl/gifenc 的量化调色板与帧写入 API，为当前 Canvas 动画增加纯前端一键录屏并下载 GIF 的导出功能。"
+      "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/mattdesl/gifenc 的量化调色板与帧写入 API，为当前 Canvas 动画增加纯前端一键录屏并下载 GIF 的导出功能。",
+      "isNative": false
     }
   ]
 }

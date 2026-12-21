@@ -6,15 +6,21 @@
   const STORAGE_MODE = "agent-wiki-read-mode";
   const STORAGE_NOTES = "agent-wiki-show-notes";
 
+  const LEX_PAGE_SIZE = 40;
+  const COMBO_CONSTRAINT = "仅作用于指定区域，不得牺牲首屏性能、可读性与对比度";
+  const mobileMq = window.matchMedia("(max-width: 960px)");
+
   const state = {
     route: { view: "overview", docId: null, segId: null },
     readMode: localStorage.getItem(STORAGE_MODE) || (window.innerWidth < 960 ? "zh" : "split"),
     showAllNotes: localStorage.getItem(STORAGE_NOTES) === "true",
+    docVariants: {},
     openFlips: {},
     openNotes: {},
     lexSource: "all",
     lexCategory: "全部",
     lexQuery: "",
+    lexLimit: LEX_PAGE_SIZE,
     showAllLexCats: false,
     showAllExamples: false,
     openExamples: {},
@@ -23,7 +29,10 @@
     resQuery: "",
     openResPrompts: {},
     searchOpen: false,
-    searchQuery: ""
+    searchQuery: "",
+    searchHits: [],
+    searchActiveIndex: 0,
+    lastFocusEl: null
   };
 
   function esc(str) {
@@ -103,9 +112,23 @@
     }
   }
 
-  function buildDocFullText(doc, lang) {
+  function getDocVariant(doc) {
+    if (!doc) return "default";
+    return state.docVariants[doc.id] || "default";
+  }
+
+  function getSegField(seg, field, variantKey) {
+    if (variantKey && variantKey !== "default") {
+      const v = seg.variants && seg.variants[variantKey];
+      if (v && v[field] !== undefined) return v[field];
+    }
+    return seg[field];
+  }
+
+  function buildDocFullText(doc, lang, variantKey) {
+    const activeVariant = variantKey || getDocVariant(doc);
     const pieces = doc.segments.map((seg, idx) => {
-      const txt = lang === "en" ? seg.en : seg.zh;
+      const txt = getSegField(seg, lang === "en" ? "en" : "zh", activeVariant);
       const sep = seg.joinAfter !== undefined ? seg.joinAfter : (idx < doc.segments.length - 1 ? "\n\n" : "");
       return txt + sep;
     });
@@ -146,9 +169,32 @@
     closeSidebarMobile();
   }
 
-  function closeSidebarMobile() {
-    document.getElementById("sidebar")?.classList.remove("open");
-    document.getElementById("sidebarOverlay")?.classList.remove("open");
+  function syncSidebarState(open, restoreFocus) {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+    const menuBtn = document.getElementById("menuToggleBtn");
+    if (!sidebar) return;
+    if (mobileMq.matches) {
+      const isOpen = !!open;
+      sidebar.classList.toggle("open", isOpen);
+      overlay?.classList.toggle("open", isOpen);
+      sidebar.inert = !isOpen;
+      sidebar.setAttribute("aria-hidden", String(!isOpen));
+      menuBtn?.setAttribute("aria-expanded", String(isOpen));
+      if (!isOpen && restoreFocus && menuBtn) {
+        menuBtn.focus();
+      }
+    } else {
+      sidebar.classList.remove("open");
+      overlay?.classList.remove("open");
+      sidebar.inert = false;
+      sidebar.removeAttribute("aria-hidden");
+      menuBtn?.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function closeSidebarMobile(restoreFocus) {
+    syncSidebarState(false, !!restoreFocus);
   }
 
   function renderSidebar() {
@@ -287,18 +333,19 @@
     const matrixHtml = ov.decisionMatrix
       .map((row) => {
         const href =
-          row.docId === "lexicon"
+          row.target ||
+          (row.docId === "lexicon"
             ? "#lexicon"
             : row.docId === "resources"
             ? "#resources"
-            : `#doc/${row.docId}`;
+            : `#doc/${row.docId}`);
         return `
           <tr>
             <td><a href="${esc(href)}" data-nav="${esc(href)}"><strong>${esc(row.source)}</strong></a></td>
-            <td><span class="placement-tag">${esc(row.placement)}</span></td>
-            <td>${fmt(row.whenToUse)}</td>
-            <td>${fmt(row.whenNotToUse)}</td>
-            <td>${fmt(row.keyPitfall)}</td>
+            <td data-label="定位"><span class="placement-tag">${esc(row.placement)}</span></td>
+            <td data-label="适用场景">${fmt(row.whenToUse)}</td>
+            <td data-label="禁用场景">${fmt(row.whenNotToUse)}</td>
+            <td data-label="注意坑点">${fmt(row.keyPitfall)}</td>
           </tr>
         `;
       })
@@ -354,18 +401,30 @@
 
     const isBilingual = doc.mode === "bilingual";
     const mode = state.readMode;
+    const hasWinSafe = doc.segments.some((s) => s.variants && s.variants.winSafe);
+    const activeVariant = hasWinSafe ? getDocVariant(doc) : "default";
 
     const strengthsHtml = doc.strengths.map((s) => `<li>${fmt(s)}</li>`).join("");
     const pitfallsHtml = doc.pitfalls.map((p) => `<li>${fmt(p)}</li>`).join("");
+
+    const variantSwitchHtml = hasWinSafe
+      ? `<div class="segmented" role="tablist" aria-label="脚本兼容版本">
+          <button class="seg-btn ${activeVariant === "default" ? "active" : ""}" data-doc-variant="default">通用原版</button>
+          <button class="seg-btn ${activeVariant === "winSafe" ? "active" : ""}" data-doc-variant="winSafe">Windows 安全版</button>
+        </div>`
+      : "";
 
     let toolbarHtml = "";
     if (isBilingual) {
       toolbarHtml = `
         <div class="reader-toolbar">
-          <div class="segmented" role="tablist" aria-label="阅读模式">
-            <button class="seg-btn ${mode === "split" ? "active" : ""}" data-read-mode="split">双栏</button>
-            <button class="seg-btn ${mode === "zh" ? "active" : ""}" data-read-mode="zh">中文</button>
-            <button class="seg-btn ${mode === "en" ? "active" : ""}" data-read-mode="en">英文</button>
+          <div class="toolbar-left">
+            <div class="segmented" role="tablist" aria-label="阅读模式">
+              <button class="seg-btn ${mode === "split" ? "active" : ""}" data-read-mode="split">双栏</button>
+              <button class="seg-btn ${mode === "zh" ? "active" : ""}" data-read-mode="zh">中文</button>
+              <button class="seg-btn ${mode === "en" ? "active" : ""}" data-read-mode="en">英文</button>
+            </div>
+            ${variantSwitchHtml}
           </div>
           <div class="toolbar-right">
             <button class="btn btn-sm" id="toggleAllNotesBtn">${state.showAllNotes ? "收起批注" : "展开批注"}</button>
@@ -377,7 +436,7 @@
     } else {
       toolbarHtml = `
         <div class="reader-toolbar">
-          <span class="count-label">${doc.segments.length} 章心法 · ${doc.templates.length} 套模板</span>
+          <span class="count-label">${doc.segments.length} 章心法 · ${(doc.templates || []).length} 套模板</span>
           <div class="toolbar-right">
             <button class="btn btn-sm" id="toggleAllNotesBtn">${state.showAllNotes ? "收起批注" : "展开批注"}</button>
             <button class="btn btn-sm btn-primary" id="copyFullZhBtn">复制全部心法</button>
@@ -390,40 +449,43 @@
       .map((seg) => {
         const noteOpen = state.showAllNotes || !!state.openNotes[seg.id];
         const flipOpen = !!state.openFlips[seg.id];
+        const segZh = getSegField(seg, "zh", activeVariant);
+        const segEn = getSegField(seg, "en", activeVariant);
+        const segNote = getSegField(seg, "note", activeVariant);
 
         let bodyHtml = "";
         if (!isBilingual) {
           bodyHtml = `
             <div class="clause-body mode-focus">
-              <div class="pane-zh">${fmt(seg.zh)}</div>
+              <div class="pane-zh">${fmt(segZh)}</div>
             </div>
           `;
         } else if (mode === "split") {
           bodyHtml = `
             <div class="clause-body mode-split">
-              <div class="pane-zh">${fmt(seg.zh)}</div>
-              <div class="pane-en"><span class="pane-col-tag">EN</span>${esc(seg.en)}</div>
+              <div class="pane-zh">${fmt(segZh)}</div>
+              <div class="pane-en"><span class="pane-col-tag">EN${activeVariant === "winSafe" ? " · WIN SAFE" : ""}</span>${esc(segEn)}</div>
             </div>
           `;
         } else if (mode === "zh") {
           bodyHtml = `
             <div class="clause-body mode-focus">
-              <div class="pane-zh">${fmt(seg.zh)}</div>
+              <div class="pane-zh">${fmt(segZh)}</div>
             </div>
             <div class="drawer-collapse ${flipOpen ? "open" : ""}" data-flip-drawer="${esc(seg.id)}">
               <div class="drawer-inner">
-                <div class="inline-flip-drawer en-flip"><span class="pane-col-tag">EN</span>${esc(seg.en)}</div>
+                <div class="inline-flip-drawer en-flip"><span class="pane-col-tag">EN${activeVariant === "winSafe" ? " · WIN SAFE" : ""}</span>${esc(segEn)}</div>
               </div>
             </div>
           `;
         } else {
           bodyHtml = `
             <div class="clause-body mode-focus">
-              <div class="pane-en">${esc(seg.en)}</div>
+              <div class="pane-en">${esc(segEn)}</div>
             </div>
             <div class="drawer-collapse ${flipOpen ? "open" : ""}" data-flip-drawer="${esc(seg.id)}">
               <div class="drawer-inner">
-                <div class="inline-flip-drawer"><span class="pane-col-tag">中文</span>${fmt(seg.zh)}</div>
+                <div class="inline-flip-drawer"><span class="pane-col-tag">中文</span>${fmt(segZh)}</div>
               </div>
             </div>
           `;
@@ -436,7 +498,7 @@
               }</button>`
             : "";
 
-        const noteBtnHtml = seg.note
+        const noteBtnHtml = segNote
           ? `<button class="btn btn-sm btn-ghost" data-note-seg="${esc(seg.id)}">${noteOpen ? "收起批注" : "批注"}</button>`
           : "";
 
@@ -457,10 +519,10 @@
             </div>
             ${bodyHtml}
             ${
-              seg.note
+              segNote
                 ? `<div class="drawer-collapse ${noteOpen ? "open" : ""}" data-note-drawer="${esc(seg.id)}">
                     <div class="drawer-inner">
-                      <div class="clause-note"><strong>批注</strong>${fmt(seg.note)}</div>
+                      <div class="clause-note"><strong>批注</strong>${fmt(segNote)}</div>
                     </div>
                   </div>`
                 : ""
@@ -471,11 +533,12 @@
       .join("");
 
     let extrasHtml = "";
-    if (doc.id === "poteto-playbook") {
+    if (doc.templates && doc.templates.length) {
+      const tplHeading = doc.templatesHeading || `${doc.templates.length} 套即用模板`;
       const tplHtml = doc.templates
         .map(
           (t) => `
-          <div class="template-item">
+          <div class="template-item" id="${esc(t.id)}">
             <div class="template-head">
               <div>
                 <h4 class="template-title">${esc(t.title)}</h4>
@@ -490,7 +553,16 @@
         )
         .join("");
 
-      const casesHtml = (doc.caseStudies || [])
+      extrasHtml += `
+        <div class="section-header">
+          <h2 class="section-title">${esc(tplHeading)}</h2>
+        </div>
+        <div class="templates-grid">${tplHtml}</div>
+      `;
+    }
+
+    if (doc.caseStudies && doc.caseStudies.length) {
+      const casesHtml = doc.caseStudies
         .map(
           (c) => `
           <div class="case-item">
@@ -503,7 +575,15 @@
         `
         )
         .join("");
+      extrasHtml += `
+        <div class="section-header">
+          <h2 class="section-title">实战印证</h2>
+        </div>
+        <div class="cases-grid">${casesHtml}</div>
+      `;
+    }
 
+    if (doc.leverageLadder && doc.leverageLadder.length) {
       const ladderHtml = doc.leverageLadder
         .map(
           (l) => `
@@ -515,22 +595,7 @@
         `
         )
         .join("");
-
-      extrasHtml = `
-        <div class="section-header">
-          <h2 class="section-title">${doc.templates.length} 套即用模板</h2>
-        </div>
-        <div class="templates-grid">${tplHtml}</div>
-
-        ${
-          casesHtml
-            ? `<div class="section-header">
-                <h2 class="section-title">实战印证</h2>
-              </div>
-              <div class="cases-grid">${casesHtml}</div>`
-            : ""
-        }
-
+      extrasHtml += `
         <div class="section-header">
           <h2 class="section-title">约束杠杆排序</h2>
         </div>
@@ -615,7 +680,8 @@
     "AI 原生 UI 与 Agent 组件": "cat-res-ai",
     "Web 交互动效与补间引擎": "cat-res-motion",
     "程序化视频与数学演示": "cat-res-video",
-    "2D/3D 画布与图形导出": "cat-res-canvas"
+    "2D/3D 画布与图形导出": "cat-res-canvas",
+    "零依赖原生 Web 能力": "cat-res-native"
   };
 
   function catClass(cat) {
@@ -696,15 +762,65 @@
     }).length;
   }
 
+  function renderTermPreviewHtml(previewKey) {
+    if (!previewKey) return "";
+    const map = {
+      bento: `<div class="lex-preview vp-bento" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`,
+      glass: `<div class="lex-preview vp-glass" aria-hidden="true"><span>Frosted Glass</span></div>`,
+      neumorph: `<div class="lex-preview vp-neumorph" aria-hidden="true"><span></span></div>`,
+      clay: `<div class="lex-preview vp-clay" aria-hidden="true"><span></span></div>`,
+      brutal: `<div class="lex-preview vp-brutal" aria-hidden="true"><span>HARD SHADOW</span></div>`,
+      mesh: `<div class="lex-preview vp-mesh" aria-hidden="true"></div>`,
+      aurora: `<div class="lex-preview vp-aurora" aria-hidden="true"></div>`,
+      grain: `<div class="lex-preview vp-grain" aria-hidden="true"></div>`,
+      halftone: `<div class="lex-preview vp-halftone" aria-hidden="true"></div>`,
+      duotone: `<div class="lex-preview vp-duotone" aria-hidden="true"><span></span></div>`,
+      glow: `<div class="lex-preview vp-glow" aria-hidden="true"><span></span></div>`,
+      "inner-shadow": `<div class="lex-preview vp-inner-shadow" aria-hidden="true"><span></span></div>`,
+      "layered-shadow": `<div class="lex-preview vp-layered-shadow" aria-hidden="true"><span></span></div>`,
+      "backdrop-blur": `<div class="lex-preview vp-backdrop-blur" aria-hidden="true"><span>Blur Layer</span></div>`,
+      "gradient-border": `<div class="lex-preview vp-gradient-border" aria-hidden="true"><span><em>Gradient Edge</em></span></div>`,
+      chromatic: `<div class="lex-preview vp-chromatic" aria-hidden="true"><span>RGB</span></div>`,
+      "hover-lift": `<div class="lex-preview vp-hover-lift" aria-hidden="true"><span>悬停抬升预览</span></div>`,
+      "gradient-text": `<div class="lex-preview vp-gradient-text" aria-hidden="true"><span>Gradient Aa</span></div>`
+    };
+    return map[previewKey] || "";
+  }
+
+  function renderLexiconPagerHtml(filteredCount, shownCount) {
+    if (filteredCount <= 0) return "";
+    if (shownCount < filteredCount) {
+      const remain = filteredCount - shownCount;
+      const nextStep = Math.min(LEX_PAGE_SIZE, remain);
+      return `
+        <span class="count-label">已显示 ${shownCount} / ${filteredCount} 条</span>
+        <div class="lex-pager-actions">
+          <button class="btn btn-sm" id="lexLoadMoreBtn" type="button">加载更多 (+${nextStep})</button>
+          <button class="btn btn-sm btn-ghost" id="lexShowAllBtn" type="button">显示全部 (${filteredCount})</button>
+        </div>
+      `;
+    }
+    if (filteredCount > LEX_PAGE_SIZE) {
+      return `
+        <span class="count-label">已显示全部 ${filteredCount} 条</span>
+        <div class="lex-pager-actions">
+          <button class="btn btn-sm btn-ghost" id="lexCollapseListBtn" type="button">收起至前 ${LEX_PAGE_SIZE} 条</button>
+        </div>
+      `;
+    }
+    return "";
+  }
+
   function renderLexiconCardsHtml() {
     const filtered = getFilteredLexicon();
+    const visible = filtered.slice(0, state.lexLimit);
     const metaEl = document.getElementById("lexMatchMeta");
     const pool = getLexiconSourcePool();
     if (metaEl) {
       metaEl.textContent = `${filtered.length} / ${pool.length}`;
     }
     return (
-      filtered
+      visible
         .map((t) => {
           const isSelected = state.selectedTerms.includes(t.id);
           const exampleOpen = state.showAllExamples || !!state.openExamples[t.id];
@@ -733,6 +849,7 @@
             </div>
             <span class="cat-tag ${catClass(displayCat)}"><span class="cat-dot"></span>${esc(displayCat)}</span>
           </div>
+          ${renderTermPreviewHtml(t.preview)}
           <p class="term-effect">${fmt(displayDesc)}</p>
           <div class="term-meta">场合：${esc(t.scenario)}</div>
           ${
@@ -808,6 +925,7 @@
     }
 
     const filteredCount = getFilteredLexicon().length;
+    const shownCount = Math.min(filteredCount, state.lexLimit);
 
     return `
       <div class="view-stage">
@@ -836,6 +954,7 @@
         </div>
 
         <div class="lexicon-grid" id="lexGrid">${renderLexiconCardsHtml()}</div>
+        <div class="lex-pager" id="lexPager">${renderLexiconPagerHtml(filteredCount, shownCount)}</div>
       </div>
     `;
   }
@@ -843,6 +962,12 @@
   function renderLexiconCardsOnly() {
     const grid = document.getElementById("lexGrid");
     if (grid) grid.innerHTML = renderLexiconCardsHtml();
+    const pager = document.getElementById("lexPager");
+    if (pager) {
+      const filteredCount = getFilteredLexicon().length;
+      const shownCount = Math.min(filteredCount, state.lexLimit);
+      pager.innerHTML = renderLexiconPagerHtml(filteredCount, shownCount);
+    }
   }
 
   function renderComposerBar() {
@@ -855,6 +980,11 @@
     const items = state.selectedTerms
       .map((id) => DATA.lexicon.find((t) => t.id === id))
       .filter(Boolean);
+    const vibeCount = items.filter((t) => (t.sources || []).includes("vibe85")).length;
+    const warningHtml =
+      vibeCount > 3
+        ? `<div class="composer-guardrail" role="alert">提示：已选 ${vibeCount} 个视觉交互词（建议单页不超过 3 个，避免特效堆砌与性能损耗）。</div>`
+        : "";
     const chipsHtml = items
       .map(
         (t) =>
@@ -862,19 +992,23 @@
       )
       .join("");
     bar.innerHTML = `
-      <div class="composer-chips">
-        <span class="composer-label">已选 ${items.length}</span>
-        ${chipsHtml}
-      </div>
-      <div class="composer-actions">
-        <button class="btn btn-sm btn-ghost" id="clearSelectedTermsBtn">清空</button>
-        <button class="btn btn-sm btn-primary" id="copyComboPromptBtn">复制组合提示词</button>
+      ${warningHtml}
+      <div class="composer-main">
+        <div class="composer-chips">
+          <span class="composer-label">已选 ${items.length}</span>
+          ${chipsHtml}
+        </div>
+        <div class="composer-actions">
+          <button class="btn btn-sm btn-ghost" id="clearSelectedTermsBtn">清空</button>
+          <button class="btn btn-sm btn-primary" id="copyComboPromptBtn">复制组合提示词</button>
+        </div>
       </div>
     `;
     bar.classList.add("open");
   }
 
   const RES_SHORT_CATS = {
+    "零依赖原生 Web 能力": "原生 Web",
     "AI 原生 UI 与 Agent 组件": "AI 组件",
     "Web 交互动效与补间引擎": "动效补间",
     "程序化视频与数学演示": "程序化视频",
@@ -909,6 +1043,7 @@
           <div class="term-head">
             <div class="term-title-line">
               <span class="term-en">${esc(r.name)}</span>
+              ${r.isNative ? `<span class="resource-native-badge">零依赖原生</span>` : ""}
               <span class="resource-stack">${esc(r.stack)}</span>
             </div>
             <span class="cat-tag ${catClass(r.category)}"><span class="cat-dot"></span>${esc(shortCat)}</span>
@@ -939,6 +1074,7 @@
   function renderResources() {
     const list = DATA.resources || [];
     const cats = [
+      "零依赖原生 Web 能力",
       "AI 原生 UI 与 Agent 组件",
       "Web 交互动效与补间引擎",
       "程序化视频与数学演示",
@@ -957,7 +1093,7 @@
       <div class="view-stage">
         <header class="page-head">
           <h1 class="page-title">前端 UI 与动效参考库</h1>
-          <p class="page-lead">做界面、动效、画布或程序化视频时，挑一个对口仓库连同指令交给 Agent 阅读。</p>
+          <p class="page-lead">先用零依赖原生 Web 能力，确认无法实现后再挑 1 个对口第三方库连同前置门槛指令交给 Agent。</p>
         </header>
 
         <div class="controls-bar">
@@ -1037,7 +1173,8 @@
         });
       }
       for (const seg of doc.segments) {
-        const hay = `${seg.label} ${seg.en} ${seg.zh} ${seg.note || ""}`;
+        const winSafe = seg.variants && seg.variants.winSafe;
+        const hay = `${seg.label} ${seg.en} ${seg.zh} ${seg.note || ""} ${winSafe ? winSafe.en + " " + winSafe.zh : ""}`;
         if (q && hay.toLowerCase().includes(q)) {
           hits.push({
             type: doc.title,
@@ -1055,7 +1192,7 @@
               type: "模板",
               title: tpl.title,
               snippet: tpl.prompt,
-              target: `#doc/${doc.id}`
+              target: `#doc/${doc.id}#${tpl.id}`
             });
           }
         }
@@ -1123,18 +1260,41 @@
     return hits.slice(0, 28);
   }
 
+  function setSearchActiveIndex(idx, shouldScroll) {
+    const hits = state.searchHits;
+    if (!hits.length) {
+      state.searchActiveIndex = 0;
+      return;
+    }
+    const len = hits.length;
+    const next = ((idx % len) + len) % len;
+    state.searchActiveIndex = next;
+    const list = document.getElementById("searchResults");
+    if (!list) return;
+    list.querySelectorAll(".search-hit").forEach((el, i) => {
+      const active = i === next;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-selected", String(active));
+      if (active && shouldScroll) {
+        el.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
   function renderSearchResults() {
     const list = document.getElementById("searchResults");
     if (!list) return;
     const hits = buildSearchIndex(state.searchQuery);
+    state.searchHits = hits;
+    state.searchActiveIndex = 0;
     if (!hits.length) {
       list.innerHTML = `<div style="padding:18px;color:var(--ink-muted);text-align:center;font-size:13px">没有匹配的内容</div>`;
       return;
     }
     list.innerHTML = hits
       .map(
-        (h) => `
-        <button class="search-hit" data-search-target="${esc(h.target)}">
+        (h, i) => `
+        <button class="search-hit ${i === 0 ? "is-active" : ""}" type="button" role="option" aria-selected="${i === 0 ? "true" : "false"}" data-hit-index="${i}" data-search-target="${esc(h.target)}">
           <div class="search-hit-top">
             <span>${esc(h.title)}</span>
             <span class="search-hit-type">${esc(h.type)}</span>
@@ -1147,6 +1307,9 @@
   }
 
   function openSearchModal() {
+    if (!state.searchOpen) {
+      state.lastFocusEl = document.activeElement;
+    }
     state.searchOpen = true;
     const modal = document.getElementById("searchModalBackdrop");
     const input = document.getElementById("searchModalInput");
@@ -1158,9 +1321,12 @@
     }
   }
 
-  function closeSearchModal() {
+  function closeSearchModal(restoreFocus = true) {
     state.searchOpen = false;
     document.getElementById("searchModalBackdrop")?.classList.remove("open");
+    if (restoreFocus && state.lastFocusEl && typeof state.lastFocusEl.focus === "function") {
+      state.lastFocusEl.focus();
+    }
   }
 
   function scrollToAnchor(segId) {
@@ -1179,8 +1345,27 @@
     }, 40);
   }
 
+  function ensureLexiconAnchorVisible(segId) {
+    if (!segId) return;
+    let filtered = getFilteredLexicon();
+    let idx = filtered.findIndex((t) => t.id === segId);
+    if (idx < 0 && DATA.lexicon.some((t) => t.id === segId)) {
+      state.lexSource = "all";
+      state.lexCategory = "全部";
+      state.lexQuery = "";
+      filtered = getFilteredLexicon();
+      idx = filtered.findIndex((t) => t.id === segId);
+    }
+    if (idx >= state.lexLimit) {
+      state.lexLimit = idx + 1;
+    }
+  }
+
   function renderView(shouldScroll) {
     state.route = parseHash();
+    if (state.route.view === "lexicon" && state.route.segId) {
+      ensureLexiconAnchorVisible(state.route.segId);
+    }
     renderSidebar();
     renderBreadcrumb();
 
@@ -1207,7 +1392,16 @@
   }
 
   function bindGlobalEvents() {
-    window.addEventListener("hashchange", () => renderView(true));
+    window.addEventListener("hashchange", () => {
+      closeSidebarMobile(false);
+      renderView(true);
+    });
+
+    if (typeof mobileMq.addEventListener === "function") {
+      mobileMq.addEventListener("change", () => syncSidebarState(false, false));
+    } else if (typeof mobileMq.addListener === "function") {
+      mobileMq.addListener(() => syncSidebarState(false, false));
+    }
 
     document.addEventListener("click", (e) => {
       const navBtn = e.target.closest("[data-nav]");
@@ -1222,6 +1416,16 @@
         state.readMode = modeBtn.getAttribute("data-read-mode");
         localStorage.setItem(STORAGE_MODE, state.readMode);
         renderView(false);
+        return;
+      }
+
+      const variantBtn = e.target.closest("[data-doc-variant]");
+      if (variantBtn) {
+        const docId = state.route.docId;
+        if (docId) {
+          state.docVariants[docId] = variantBtn.getAttribute("data-doc-variant");
+          renderView(false);
+        }
         return;
       }
 
@@ -1241,13 +1445,21 @@
 
       if (e.target.id === "copyFullEnBtn") {
         const doc = DATA.docs.find((d) => d.id === state.route.docId);
-        if (doc) copyText(buildDocFullText(doc, "en"), doc.enTitle + "（英文）", e.target);
+        if (doc) {
+          const variant = getDocVariant(doc);
+          const labelSuffix = variant === "winSafe" ? "（Windows 安全版 · 英文）" : "（英文）";
+          copyText(buildDocFullText(doc, "en", variant), doc.enTitle + labelSuffix, e.target);
+        }
         return;
       }
 
       if (e.target.id === "copyFullZhBtn") {
         const doc = DATA.docs.find((d) => d.id === state.route.docId);
-        if (doc) copyText(buildDocFullText(doc, "zh"), doc.title + "（中文）", e.target);
+        if (doc) {
+          const variant = getDocVariant(doc);
+          const labelSuffix = variant === "winSafe" ? "（Windows 安全版 · 中文）" : "（中文）";
+          copyText(buildDocFullText(doc, "zh", variant), doc.title + labelSuffix, e.target);
+        }
         return;
       }
 
@@ -1290,7 +1502,10 @@
       if (copySegEn) {
         const doc = DATA.docs.find((d) => d.id === state.route.docId);
         const seg = doc?.segments.find((s) => s.id === copySegEn.getAttribute("data-copy-seg-en"));
-        if (seg) copyText(seg.en, seg.label + " (EN)", copySegEn);
+        if (seg) {
+          const variant = getDocVariant(doc);
+          copyText(getSegField(seg, "en", variant), seg.label + (variant === "winSafe" ? " (EN · Win)" : " (EN)"), copySegEn);
+        }
         return;
       }
 
@@ -1298,13 +1513,16 @@
       if (copySegZh) {
         const doc = DATA.docs.find((d) => d.id === state.route.docId);
         const seg = doc?.segments.find((s) => s.id === copySegZh.getAttribute("data-copy-seg-zh"));
-        if (seg) copyText(seg.zh, seg.label, copySegZh);
+        if (seg) {
+          const variant = getDocVariant(doc);
+          copyText(getSegField(seg, "zh", variant), seg.label + (variant === "winSafe" ? " (Win)" : ""), copySegZh);
+        }
         return;
       }
 
       const copyTpl = e.target.closest("[data-copy-tpl]");
       if (copyTpl) {
-        const doc = DATA.docs.find((d) => d.id === "poteto-playbook");
+        const doc = DATA.docs.find((d) => d.id === state.route.docId);
         const tpl = doc?.templates?.find((t) => t.id === copyTpl.getAttribute("data-copy-tpl"));
         if (tpl) copyText(tpl.prompt, tpl.title, copyTpl);
         return;
@@ -1314,6 +1532,7 @@
       if (lexSourceBtn) {
         state.lexSource = lexSourceBtn.getAttribute("data-lex-source");
         state.lexCategory = "全部";
+        state.lexLimit = LEX_PAGE_SIZE;
         renderView(false);
         return;
       }
@@ -1321,7 +1540,27 @@
       const lexCat = e.target.closest("[data-lex-cat]");
       if (lexCat) {
         state.lexCategory = lexCat.getAttribute("data-lex-cat");
+        state.lexLimit = LEX_PAGE_SIZE;
         renderView(false);
+        return;
+      }
+
+      if (e.target.id === "lexLoadMoreBtn") {
+        state.lexLimit += LEX_PAGE_SIZE;
+        renderLexiconCardsOnly();
+        return;
+      }
+
+      if (e.target.id === "lexShowAllBtn") {
+        state.lexLimit = getFilteredLexicon().length;
+        renderLexiconCardsOnly();
+        return;
+      }
+
+      if (e.target.id === "lexCollapseListBtn") {
+        state.lexLimit = LEX_PAGE_SIZE;
+        renderLexiconCardsOnly();
+        window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
 
@@ -1417,6 +1656,8 @@
           const text =
             "请在本次设计、实现或评审中严格遵循/应用以下专业概念与工程约束：" +
             items.map((t) => `${t.en}（${t.zh}）`).join("、") +
+            "。约束：" +
+            COMBO_CONSTRAINT +
             "。";
           copyText(text, `组合提示词（${items.length} 词）`, e.target);
         }
@@ -1473,15 +1714,26 @@
       const searchHit = e.target.closest("[data-search-target]");
       if (searchHit) {
         const target = searchHit.getAttribute("data-search-target");
-        closeSearchModal();
+        closeSearchModal(false);
         navigate(target);
         return;
+      }
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (!state.searchOpen) return;
+      const hit = e.target.closest("[data-hit-index]");
+      if (!hit) return;
+      const idx = Number(hit.getAttribute("data-hit-index"));
+      if (Number.isInteger(idx) && idx !== state.searchActiveIndex) {
+        setSearchActiveIndex(idx, false);
       }
     });
 
     document.addEventListener("input", (e) => {
       if (e.target.id === "lexSearchInput") {
         state.lexQuery = e.target.value;
+        state.lexLimit = LEX_PAGE_SIZE;
         renderLexiconCardsOnly();
       } else if (e.target.id === "resSearchInput") {
         state.resQuery = e.target.value;
@@ -1499,31 +1751,56 @@
 
     document.getElementById("openSearchBtn")?.addEventListener("click", openSearchModal);
     document.getElementById("searchModalBackdrop")?.addEventListener("click", (e) => {
-      if (e.target.id === "searchModalBackdrop") closeSearchModal();
+      if (e.target.id === "searchModalBackdrop") closeSearchModal(true);
     });
 
     document.getElementById("menuToggleBtn")?.addEventListener("click", () => {
-      document.getElementById("sidebar")?.classList.toggle("open");
-      document.getElementById("sidebarOverlay")?.classList.toggle("open");
+      const sidebar = document.getElementById("sidebar");
+      const nextOpen = !sidebar?.classList.contains("open");
+      syncSidebarState(nextOpen, false);
+      if (nextOpen) {
+        setTimeout(() => document.getElementById("sidebarCloseBtn")?.focus(), 20);
+      }
     });
-    document.getElementById("sidebarOverlay")?.addEventListener("click", closeSidebarMobile);
+    document.getElementById("sidebarCloseBtn")?.addEventListener("click", () => closeSidebarMobile(true));
+    document.getElementById("sidebarOverlay")?.addEventListener("click", () => closeSidebarMobile(true));
 
     document.addEventListener("keydown", (e) => {
       const tag = (e.target && e.target.tagName) || "";
       const typing = tag === "INPUT" || tag === "TEXTAREA";
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        state.searchOpen ? closeSearchModal() : openSearchModal();
+        state.searchOpen ? closeSearchModal(true) : openSearchModal();
+      } else if (state.searchOpen && e.key === "ArrowDown") {
+        e.preventDefault();
+        setSearchActiveIndex(state.searchActiveIndex + 1, true);
+      } else if (state.searchOpen && e.key === "ArrowUp") {
+        e.preventDefault();
+        setSearchActiveIndex(state.searchActiveIndex - 1, true);
+      } else if (state.searchOpen && e.key === "Enter") {
+        const hit = state.searchHits[state.searchActiveIndex];
+        if (hit) {
+          e.preventDefault();
+          closeSearchModal(false);
+          navigate(hit.target);
+        }
       } else if (!typing && e.key === "/") {
         e.preventDefault();
         openSearchModal();
-      } else if (e.key === "Escape" && state.searchOpen) {
-        closeSearchModal();
+      } else if (e.key === "Escape") {
+        if (state.searchOpen) {
+          e.preventDefault();
+          closeSearchModal(true);
+        } else if (mobileMq.matches && document.getElementById("sidebar")?.classList.contains("open")) {
+          e.preventDefault();
+          closeSidebarMobile(true);
+        }
       }
     });
   }
 
   initTheme();
   bindGlobalEvents();
+  syncSidebarState(false, false);
   renderView(true);
 })();

@@ -1,6 +1,6 @@
 # Agent 提示词与协作心法 Wiki
 
-> 8 篇精读、221 条精准术语、14 个前端参考库与 5 组张力提炼。面向人类的交互网页请访问 `./index.html`；AI 助手请按当前任务只读取下方最相关的 1–2 个 Markdown 切片，切勿一次加载全部文件。
+> 8 篇精读、221 条精准术语、6 项原生 Web 能力 + 14 个参考库与 5 组张力提炼。面向人类的交互网页请访问 `./index.html`；AI 助手请按当前任务只读取下方最相关的 1–2 个 Markdown 切片，切勿一次加载全部文件。
 
 ## 核心综述与决策
 - [全局综述与投放决策表](./ai/overview.md): 五层协作架构、六条共性共识、四要素清单与何时用哪份的决策矩阵
@@ -22,5 +22,5 @@
 - [工程与系统核心术语 (12 词)](./ai/lexicon/core12.md): 游戏手感、界面体验与系统正确性（含 vacuously true 与 linearizability）
 - [分析与批判思维术语 (12 词)](./ai/lexicon/think12.md): 评测防伪与架构决策思维（含 Goodhart's Law、Chesterton's Fence 等）
 
-## 前端 UI 与动效参考库 (14)
-- [14 个前端 UI、动效与画布参考库](./ai/resources.md): Tone UI、AffectUI、Remotion Skills、Motion、Anime.js、Lottie、Manim、Motion Canvas、Konva 等链接与调用指令
+## 原生 Web 能力与前端 UI 参考库 (20)
+- [6 项零依赖原生 Web 能力 + 14 个前端 UI、动效与画布参考库](./ai/resources.md): <dialog>、Popover、<details>、light-dark()、content-visibility: auto、View Transitions 以及 Tone UI、AffectUI、Remotion Skills、Motion、Anime.js、Lottie、Manim、Motion Canvas、Konva 等链接与前置门槛指令
