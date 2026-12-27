@@ -61,13 +61,13 @@ def validate_data(data: dict) -> None:
             raise ValueError(f"Duplicate lexicon term: {t['en']}")
         seen_en.add(ek)
 
-    if len(data["resources"]) != 20:
-        raise ValueError(f"Expected 20 resources (6 native + 14 third-party), got {len(data['resources'])}")
+    if len(data["resources"]) != 30:
+        raise ValueError(f"Expected 30 resources (6 native + 24 third-party), got {len(data['resources'])}")
     gate_prefix = "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。"
     native_cnt = sum(1 for r in data["resources"] if r.get("isNative"))
     third_party_cnt = len(data["resources"]) - native_cnt
-    if native_cnt != 6 or third_party_cnt != 14:
-        raise ValueError(f"Expected native=6 and third_party=14, got native={native_cnt}, third_party={third_party_cnt}")
+    if native_cnt != 6 or third_party_cnt != 24:
+        raise ValueError(f"Expected native=6 and third_party=24, got native={native_cnt}, third_party={third_party_cnt}")
     seen_urls: set[str] = set()
     for res in data["resources"]:
         for req in ("id", "num", "name", "category", "url", "summary", "bestFor", "agentPrompt"):
@@ -378,7 +378,7 @@ def build_ai_slices(data: dict) -> None:
         "- [分析与批判思维术语 (12 词)](./ai/lexicon/think12.md): 评测防伪与架构决策思维（含 Goodhart's Law、Chesterton's Fence 等）",
         "",
         f"## 原生 Web 能力与前端 UI 参考库 ({len(data['resources'])})",
-        "- [6 项零依赖原生 Web 能力 + 14 个前端 UI、动效与画布参考库](./ai/resources.md): <dialog>、Popover、<details>、light-dark()、content-visibility: auto、View Transitions 以及 Tone UI、AffectUI、Remotion Skills、Motion、Anime.js、Lottie、Manim、Motion Canvas、Konva 等链接与前置门槛指令",
+        "- [6 项零依赖原生 Web 能力 + 24 个前端交互组件、动效与画布参考库](./ai/resources.md): <dialog>、Popover、<details>、light-dark()、content-visibility: auto、View Transitions；Sonner、cmdk、input-otp、NumberFlow、Embla Carousel、dnd-kit、React DayPicker、react-dropzone、TanStack Table、Floating UI；以及 Tone UI、AffectUI、Remotion Skills、Motion、Anime.js、Lottie、Manim、Motion Canvas、Konva 等链接与前置门槛指令",
     ])
     _write_md(LLMS_TXT, "\n".join(llms_lines))
     print(f"Built {LLMS_TXT} ({LLMS_TXT.stat().st_size} bytes) + AI slices under {AI_DIR}")

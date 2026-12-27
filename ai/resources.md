@@ -1,4 +1,4 @@
-# 原生 Web 能力（6）与前端 UI/动效参考库（14）
+# 原生 Web 能力（6）与前端 UI/动效参考库（24）
 
 ## 零依赖原生 Web 能力 (6)
 
@@ -149,3 +149,75 @@
 - 简介: 极速纯 JavaScript GIF 编码器，零原生依赖、体积极小，可在浏览器或 Node.js 环境直接将 Canvas 像素帧实时量化调色板并编码导出为 GIF 文件。
 - 适用: 前端画布录屏导出 GIF、动效预览生成与浏览器端离线动图制作工具
 - 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/mattdesl/gifenc 的量化调色板与帧写入 API，为当前 Canvas 动画增加纯前端一键录屏并下载 GIF 的导出功能。`
+
+## 高频交互与无头组件 (10)
+
+### Sonner（第三方库）
+- URL: https://github.com/emilkowalski/sonner
+- 技术栈: React · Toast · Swipe & Promise
+- 简介: 轻量优雅的 React 轻提示（Toast）组件，内置多层堆叠折叠、手势滑动关闭、Promise 加载/成功/失败状态流与无障碍 aria-live 播报。
+- 适用: 表单提交反馈、异步任务状态提示与需要手势滑关的堆叠消息通知
+- 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/emilkowalski/sonner 的最新 API 接入轻提示，用 toast.promise 覆盖加载/成功/失败三态并保证 aria-live 播报正常，不要从零手搓堆叠 Toast。`
+
+### cmdk（第三方库）
+- URL: https://github.com/pacocoursey/cmdk
+- 技术栈: React · Headless Command Palette
+- 简介: 无样式高可定制的 React 指令搜索面板（Command Palette / Ctrl+K），自带模糊过滤、键盘上下导航、分组嵌套子页面与完整 ARIA 语义。
+- 适用: 全局 Ctrl+K 快捷指令面板、应用内模糊搜索跳转与键盘驱动菜单
+- 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/pacocoursey/cmdk 实现指令面板，接通模糊搜索、方向键选择、Enter 跳转与 Esc 关闭并保持焦点管理完整。`
+
+### input-otp（第三方库）
+- URL: https://github.com/guilhermerodz/input-otp
+- 技术栈: React · Accessible OTP Input
+- 简介: 专注一次性验证码输入的无样式 React 组件，底层用单一隐藏原生输入框解决多格粘贴、退格跳转、选区覆盖与移动端短信自动填充（autocomplete="one-time-code"）顽疾。
+- 适用: 登录二次验证、短信/邮箱 6 位验证码与 MFA 一次性口令输入框
+- 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/guilhermerodz/input-otp 实现验证码输入，保留单一原生输入语义以支持整串粘贴、退格与 autocomplete="one-time-code" 自动填充，不要拼接多个独立 input 手搓。`
+
+### NumberFlow（第三方库）
+- URL: https://github.com/barvian/number-flow
+- 技术栈: React / Vue / Svelte / Vanilla · Number Ticker
+- 简介: 丝滑数字滚动过渡组件，原生集成 Intl.NumberFormat 货币/百分比格式化与等宽数字防抖动，跨框架并支持 Web Component。
+- 适用: 仪表盘指标刷新、价格/汇率跳动、计数器与余额变化过渡动画
+- 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/barvian/number-flow 的跨框架文档实现数字滚动过渡，使用 Intl.NumberFormat 格式化并尊重 prefers-reduced-motion，不要手写 setInterval 递增。`
+
+### Embla Carousel（第三方库）
+- URL: https://github.com/davidjerleke/embla-carousel
+- 技术栈: JS / React / Vue / Svelte · Physics Carousel
+- 简介: 极轻量、零依赖核心的物理手感轮播引擎，支持精准惯性拖拽、无限循环、缩略图联动与插件扩展；简单横向滑动请优先用原生 CSS Scroll Snap。
+- 适用: 需要惯性拖拽、循环滚动、缩略图联动或自动播放插件的轮播画廊
+- 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/davidjerleke/embla-carousel 实现轮播（若仅需简单横向吸附滑动则优先用 CSS Scroll Snap），接通键盘切换与响应式断点。`
+
+### dnd-kit（第三方库）
+- URL: https://github.com/clauderic/dnd-kit
+- 技术栈: React / DOM · Accessible Drag & Drop
+- 简介: 现代化模块化拖拽与排序工具包，支持指针/触控/键盘多种传感器、自定义碰撞检测与屏幕阅读器播报，规避原生 HTML5 Drag and Drop 的移动端与无障碍缺陷（接入前核对 @dnd-kit/core 与新版 @dnd-kit/dom 包版本）。
+- 适用: 看板列拖拽、列表重排序、表单字段编排与跨容器移动交互
+- 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/clauderic/dnd-kit 当前安装版本（区分 @dnd-kit/core 与新版 @dnd-kit/dom）实现拖拽排序，同时配置指针、触控与键盘传感器及无障碍播报。`
+
+### React DayPicker（第三方库）
+- URL: https://github.com/gpbl/react-day-picker
+- 技术栈: React · Date & Range Calendar
+- 简介: 高可定制 React 日历与日期区间选择组件，支持单选/多选/区间、禁用日期、本地化与键盘导航；简单单日输入优先用原生 <input type="date">，且接入时务必核对 v8 与 v9 重大 API 差异。
+- 适用: 日期区间筛选、禁用特定节假日、自定义样式与多语言日历组件
+- 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/gpbl/react-day-picker 当前安装版本的文档（特别核对 v8 与 v9 的破坏性 API 差异）实现日期/区间选择；若只需简单单日选择则优先用原生 <input type="date">。`
+
+### react-dropzone（第三方库）
+- URL: https://github.com/react-dropzone/react-dropzone
+- 技术栈: React · File Drag-and-Drop Upload
+- 简介: 基于 React Hook 的文件拖拽上传组件，统一处理拖拽高亮、点击选文件、MIME 类型/数量/体积校验与拒收错误明细；简单单文件选择优先用原生 <input type="file">。
+- 适用: 多文件拖拽上传区、带格式与体积校验的附件导入器
+- 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/react-dropzone/react-dropzone 实现拖拽上传，明确配置 accept、maxSize 与 maxFiles 并向用户展示拒收原因；若只需单文件选择则用原生 <input type="file">。`
+
+### TanStack Table（第三方库）
+- URL: https://github.com/TanStack/table
+- 技术栈: JS / React / Vue / Solid / Svelte · Headless Table
+- 简介: 跨框架无头（Headless）数据表格引擎，专注排序、多列筛选、分组聚合、分页、列固定与行选择状态管理，不绑定任何 UI 样式且易接虚拟滚动；静态小表优先用原生语义化 <table>。
+- 适用: 后台复杂数据表、多条件筛选排序、列显隐与海量行虚拟化底座
+- 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/TanStack/table 的无头表格 API 管理排序、筛选、分页与列状态，渲染层保持语义化 <table> 标签；静态小表直接用原生 HTML <table>。`
+
+### Floating UI（第三方库）
+- URL: https://github.com/floating-ui/floating-ui
+- 技术栈: JS / React / Vue · Floating Positioning Engine
+- 简介: 浮层定位与交互底层引擎，精准计算视口边界防裁切翻转（flip）、偏移（shift）、箭头定位与虚拟锚点；常规轻浮层优先用原生 Popover + CSS 锚点定位，确需复杂碰撞控制或旧浏览器兼容时再引入。
+- 适用: 复杂视口防裁切下拉菜单、气泡提示（Tooltip）、右键菜单与虚拟锚点浮层
+- 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/floating-ui/floating-ui 实现浮层防裁切定位（flip/shift/offset 与箭头位置），常规轻浮层请先评估原生 Popover + CSS Anchor Positioning 是否已够用。`

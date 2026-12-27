@@ -38,12 +38,12 @@ def main() -> None:
     assert arch_cnt == 120, f"Expected arch120=120, got {arch_cnt}"
     assert len({t["en"].lower() for t in data["lexicon"]}) == 221, "Duplicate lexicon EN keys!"
     assert len(data["tensions"]) == 5, f"Expected 5 tensions, got {len(data['tensions'])}"
-    assert len(data["resources"]) == 20, f"Expected 20 resources (6 native + 14 third-party), got {len(data['resources'])}"
+    assert len(data["resources"]) == 30, f"Expected 30 resources (6 native + 24 third-party), got {len(data['resources'])}"
     gate_prefix = "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。"
     native_items = [r for r in data["resources"] if r.get("isNative")]
     third_party_items = [r for r in data["resources"] if not r.get("isNative")]
     assert len(native_items) == 6, f"Expected 6 native resources, got {len(native_items)}"
-    assert len(third_party_items) == 14, f"Expected 14 third-party resources, got {len(third_party_items)}"
+    assert len(third_party_items) == 24, f"Expected 24 third-party resources, got {len(third_party_items)}"
     expected_native_names = [
         "<dialog>",
         "Popover",
@@ -70,6 +70,17 @@ def main() -> None:
         "https://github.com/jeremyckahn/shifty",
         "https://github.com/lume/lume",
         "https://github.com/CreateJS/TweenJS",
+        # 10 interactive & headless UI component libraries (@awe0_io)
+        "https://github.com/emilkowalski/sonner",
+        "https://github.com/pacocoursey/cmdk",
+        "https://github.com/guilhermerodz/input-otp",
+        "https://github.com/barvian/number-flow",
+        "https://github.com/davidjerleke/embla-carousel",
+        "https://github.com/clauderic/dnd-kit",
+        "https://github.com/gpbl/react-day-picker",
+        "https://github.com/react-dropzone/react-dropzone",
+        "https://github.com/TanStack/table",
+        "https://github.com/floating-ui/floating-ui",
     ]
     actual_urls = {r["url"] for r in third_party_items}
     assert set(expected_urls) == actual_urls, f"Resource URL mismatch: {set(expected_urls) ^ actual_urls}"
