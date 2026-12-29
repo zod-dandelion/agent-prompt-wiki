@@ -89,12 +89,52 @@ def main() -> None:
 
     # 2b. Verify new content enhancements & CSS preview count
     poteto = next(d for d in data["docs"] if d["id"] == "poteto-playbook")
-    tpl15 = next((t for t in poteto["templates"] if t["id"] == "tpl-15"), None)
+    assert len(poteto["templates"]) == 19, f"Expected 19 poteto templates, got {len(poteto['templates'])}"
+    poteto_tpls = {t["id"]: t for t in poteto["templates"]}
+    expected_tpl_ids = {f"tpl-{i}" for i in range(1, 20)}
+    assert set(poteto_tpls.keys()) == expected_tpl_ids, (
+        f"poteto template IDs mismatch: {set(poteto_tpls.keys()) ^ expected_tpl_ids}"
+    )
+    assert "95%" in poteto_tpls["tpl-4"]["prompt"] and "更优路径" in poteto_tpls["tpl-4"]["prompt"], (
+        "tpl-4 missing 95% confidence / better-path update"
+    )
+    assert "猜测可能是错误的" in poteto_tpls["tpl-8"]["prompt"], "tpl-8 missing anti-sycophancy root-cause check"
+    tpl15 = poteto_tpls.get("tpl-15")
     assert tpl15 is not None, "Missing poteto-playbook tpl-15 (frontend UI 4-step verification)"
     for kw in ("真实消费端格式", "真实端到端读写", "状态与防呆", "双视口截图审查"):
         assert kw in tpl15["prompt"], f"tpl-15 missing hard check keyword: {kw}"
     assert any(r.get("target") == "#doc/poteto-playbook#tpl-15" for r in data["overview"]["decisionMatrix"]), (
         "overview.decisionMatrix missing #doc/poteto-playbook#tpl-15 row"
+    )
+    for kw in ("一、视觉设计", "二、交互设计", "三、产品文案", "四、产品哲学"):
+        assert kw in poteto_tpls["tpl-16"]["prompt"], f"tpl-16 missing section: {kw}"
+    assert any(r.get("target") == "#doc/poteto-playbook#tpl-16" for r in data["overview"]["decisionMatrix"]), (
+        "overview.decisionMatrix missing #doc/poteto-playbook#tpl-16 row"
+    )
+    assert "Hacker" in poteto_tpls["tpl-17"]["prompt"] and "分级处理" in poteto_tpls["tpl-17"]["prompt"], (
+        "tpl-17 missing Hacker red-team / severity grading keywords"
+    )
+    assert "每次只讨论一层" in poteto_tpls["tpl-18"]["prompt"] and "架构腐化" in poteto_tpls["tpl-18"]["prompt"], (
+        "tpl-18 missing layered architecture review keywords"
+    )
+    tpl19_prompt = poteto_tpls["tpl-19"]["prompt"]
+    step_markers = [
+        "1. 找出哪里虚",
+        "2. 删掉废话",
+        "3. 把内容写具体",
+        "4. 把逻辑理顺",
+        "5. 去掉 AI 味",
+        "6. 改小标题",
+        "7. 收结尾",
+    ]
+    positions = [tpl19_prompt.find(m) for m in step_markers]
+    assert all(pos >= 0 for pos in positions) and positions == sorted(positions), (
+        f"tpl-19 missing or out-of-order steps: {list(zip(step_markers, positions))}"
+    )
+    cae = next(d for d in data["docs"] if d["id"] == "context-audit-eval")
+    nanolize_url = "https://github.com/NVlabs/nanolize"
+    assert any(nanolize_url in b.get("body", "") for b in (cae.get("bonusNotes") or [])), (
+        "context-audit-eval missing NVlabs/nanolize bonus note"
     )
 
     preview_cnt = sum(1 for t in data["lexicon"] if t.get("preview"))
@@ -248,6 +288,10 @@ def main() -> None:
     for rel in expected_ai_files:
         p = ROOT / rel
         assert p.exists() and p.stat().st_size > 100, f"Missing/short AI slice: {p}"
+    cae_md = (ROOT / "ai" / "docs" / "context-audit-eval.md").read_text(encoding="utf-8")
+    assert "https://github.com/NVlabs/nanolize" in cae_md and "https://github.com/NVlabs/nanolize" in html, (
+        "Rendered outputs missing NVlabs/nanolize link"
+    )
 
     # 7. Public-repo privacy & secret leak scan across publishable files
     leak_needles = [

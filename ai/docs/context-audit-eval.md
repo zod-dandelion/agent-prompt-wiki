@@ -81,3 +81,7 @@ Audit all unstructured agent-facing text in this repo (AGENTS.md, skills, cursor
 4. 输出最终成绩单：列出哪些文档/Skill 从未被打开过、额外文本在哪些地方帮了忙或拖了后腿，并果断删掉所有未达预注册淘汰线的文本。把反复出现的失败模式转化为测试或 Lint 规则，而不是继续写新的提示词文章。
 
 > **批注**：结尾与 @poteto 的“同一错误出现两次就升格为代码约束”完全闭环。
+
+## 延伸工具箱
+
+- **代码库瘦身工具参考 · NVIDIA NVlabs/nanolize**：开源仓库 https://github.com/NVlabs/nanolize（Apache-2.0）提供新项目防过度工程的 nano-skill 与老仓库精简重构的 nanolize 流程。无论是否选用该工具，核心方法值得复用：老项目先建立代码体积、测试覆盖与功能行为基线，在独立分支精简重构并通过自动化测试验证核心功能不丢；最后据实输出前后代码体积、Token 消耗（若可测）与测试结果，禁止虚构任何数据。
