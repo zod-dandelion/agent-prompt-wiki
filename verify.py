@@ -89,9 +89,9 @@ def main() -> None:
 
     # 2b. Verify new content enhancements & CSS preview count
     poteto = next(d for d in data["docs"] if d["id"] == "poteto-playbook")
-    assert len(poteto["templates"]) == 19, f"Expected 19 poteto templates, got {len(poteto['templates'])}"
+    assert len(poteto["templates"]) == 20, f"Expected 20 poteto templates, got {len(poteto['templates'])}"
     poteto_tpls = {t["id"]: t for t in poteto["templates"]}
-    expected_tpl_ids = {f"tpl-{i}" for i in range(1, 20)}
+    expected_tpl_ids = {f"tpl-{i}" for i in range(1, 21)}
     assert set(poteto_tpls.keys()) == expected_tpl_ids, (
         f"poteto template IDs mismatch: {set(poteto_tpls.keys()) ^ expected_tpl_ids}"
     )
@@ -130,6 +130,47 @@ def main() -> None:
     positions = [tpl19_prompt.find(m) for m in step_markers]
     assert all(pos >= 0 for pos in positions) and positions == sorted(positions), (
         f"tpl-19 missing or out-of-order steps: {list(zip(step_markers, positions))}"
+    )
+    tpl20 = poteto_tpls.get("tpl-20")
+    assert tpl20 is not None, "Missing poteto-playbook tpl-20 (playable prototype & mechanic combo)"
+    assert "编辑扩展" in tpl20["title"], "tpl-20 title missing '编辑扩展' marker"
+    assert "David Norman" in tpl20["useCase"], "tpl-20 useCase missing David Norman attribution"
+    assert "David Norman" in tpl20["prompt"], "tpl-20 prompt missing standalone David Norman attribution"
+
+    tpl20_prompt = tpl20["prompt"]
+    tpl20_steps = re.findall(r"(?m)^([1-9])\.\s+", tpl20_prompt)
+    assert tpl20_steps == ["1", "2", "3", "4"], f"tpl-20 expected ordered steps 1..4, got {tpl20_steps}"
+    tpl20_markers = ("限定原型范围", "固定随机种子", "确认答案后再写代码", "关闭后重跑")
+    tpl20_pos = [tpl20_prompt.find(m) for m in tpl20_markers]
+    assert all(pos >= 0 for pos in tpl20_pos) and tpl20_pos == sorted(tpl20_pos), (
+        f"tpl-20 missing or out-of-order core markers: {list(zip(tpl20_markers, tpl20_pos))}"
+    )
+    for kw in ("独立调试视图", "消融测试"):
+        assert kw in tpl20_prompt, f"tpl-20 prompt missing behavioral keyword: {kw}"
+
+    url_re = re.compile(r"https?://[^\s\\)`\"'<>）），。]+")
+    expected_tpl20_urls = {
+        "https://davidnorman.dev/game-mixer/",
+        "https://davidnorman.dev/game-mixer/mechanics.md",
+        "https://compendium.tallmove.com/",
+    }
+    actual_tpl20_urls = set(url_re.findall(tpl20_prompt))
+    assert actual_tpl20_urls == expected_tpl20_urls, (
+        f"tpl-20 prompt URLs mismatch: {actual_tpl20_urls ^ expected_tpl20_urls}"
+    )
+    tpl20_lines = tpl20_prompt.splitlines()
+    comp_lines = [ln for ln in tpl20_lines if "https://compendium.tallmove.com/" in ln]
+    assert len(comp_lines) == 1, f"Expected 1 Compendium reference line, got {len(comp_lines)}"
+    for kw in ("Game Mechanic Compendium", "James West Jr.", "CC BY 4.0"):
+        assert kw in comp_lines[0], f"Compendium line missing '{kw}': {comp_lines[0]}"
+    mixer_lines = [ln for ln in tpl20_lines if "https://davidnorman.dev/game-mixer/" in ln]
+    assert len(mixer_lines) == 2, f"Expected 2 Mixer reference lines, got {len(mixer_lines)}"
+    assert all("CC BY 4.0" not in ln for ln in mixer_lines), (
+        f"CC BY 4.0 must not be attached to Mixer lines: {mixer_lines}"
+    )
+    tpl20_rows = [r for r in data["overview"]["decisionMatrix"] if r.get("target") == "#doc/poteto-playbook#tpl-20"]
+    assert len(tpl20_rows) == 1 and tpl20_rows[0].get("docId") == "poteto-playbook", (
+        f"Expected unique tpl-20 decisionMatrix row with docId='poteto-playbook', got {tpl20_rows}"
     )
     cae = next(d for d in data["docs"] if d["id"] == "context-audit-eval")
     nanolize_url = "https://github.com/NVlabs/nanolize"
@@ -303,6 +344,23 @@ def main() -> None:
     assert "https://github.com/NVlabs/nanolize" in cae_md and "https://github.com/NVlabs/nanolize" in html, (
         "Rendered outputs missing NVlabs/nanolize link"
     )
+    poteto_md = (ROOT / "ai" / "docs" / "poteto-playbook.md").read_text(encoding="utf-8")
+    assert "## 20 套即用模板" in poteto_md, "poteto-playbook.md missing '## 20 套即用模板'"
+    tpl20_md_start = poteto_md.find("### 20.")
+    assert tpl20_md_start >= 0, "poteto-playbook.md missing '### 20.' section"
+    next_h2 = poteto_md.find("\n## ", tpl20_md_start)
+    tpl20_md_block = poteto_md[tpl20_md_start:] if next_h2 == -1 else poteto_md[tpl20_md_start:next_h2]
+    assert set(url_re.findall(tpl20_md_block)) == expected_tpl20_urls, (
+        f"poteto-playbook.md tpl-20 URLs mismatch: {set(url_re.findall(tpl20_md_block)) ^ expected_tpl20_urls}"
+    )
+    assert "Game Mechanic Compendium" in tpl20_md_block and "CC BY 4.0" in tpl20_md_block, (
+        "poteto-playbook.md tpl-20 missing Compendium attribution or CC BY 4.0"
+    )
+    assert expected_tpl20_urls.issubset(set(url_re.findall(html))), (
+        f"index.html missing exact tpl-20 URLs: {expected_tpl20_urls - set(url_re.findall(html))}"
+    )
+    overview_md = (ROOT / "ai" / "overview.md").read_text(encoding="utf-8")
+    assert "可玩原型与机制组合开发模板" in overview_md, "overview.md missing tpl-20 decision matrix entry"
 
     # 7. Public-repo privacy & secret leak scan across publishable files
     leak_needles = [

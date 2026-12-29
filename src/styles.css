@@ -995,6 +995,7 @@ table.matrix-table tr:last-child td {
   font-size: 13px;
   color: var(--ink-secondary);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .case-tag {
@@ -1985,7 +1986,7 @@ table.matrix-table tr:last-child td {
   .resources-grid,
   .tension-cols,
   .clause-body.mode-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .mode-split .pane-zh {
     border-right: none;

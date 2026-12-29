@@ -1340,7 +1340,7 @@
     setTimeout(() => {
       const el = document.getElementById(segId);
       if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
         el.classList.remove("pulse-target");
         void el.offsetWidth;
         el.classList.add("pulse-target");
