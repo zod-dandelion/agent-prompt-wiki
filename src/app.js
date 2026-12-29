@@ -436,10 +436,10 @@
     } else {
       toolbarHtml = `
         <div class="reader-toolbar">
-          <span class="count-label">${doc.segments.length} 章心法 · ${(doc.templates || []).length} 套模板</span>
+          <span class="count-label">${esc(doc.countLabel || `${doc.segments.length} 章心法 · ${(doc.templates || []).length} 套模板`)}</span>
           <div class="toolbar-right">
             <button class="btn btn-sm" id="toggleAllNotesBtn">${state.showAllNotes ? "收起批注" : "展开批注"}</button>
-            <button class="btn btn-sm btn-primary" id="copyFullZhBtn">复制全部心法</button>
+            <button class="btn btn-sm btn-primary" id="copyFullZhBtn">${esc(doc.copyFullZhLabel || "复制全部心法")}</button>
           </div>
         </div>
       `;

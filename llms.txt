@@ -1,12 +1,12 @@
 # Agent 提示词与协作心法 Wiki
 
-> 8 篇精读、221 条精准术语、6 项原生 Web 能力 + 24 个参考库与 5 组张力提炼。面向人类的交互网页请访问 `./index.html`；AI 助手请按当前任务只读取下方最相关的 1–2 个 Markdown 切片，切勿一次加载全部文件。
+> 9 篇精读、221 条精准术语、6 项原生 Web 能力 + 24 个参考库与 5 组张力提炼。面向人类的交互网页请访问 `./index.html`；AI 助手请按当前任务只读取下方最相关的 1–2 个 Markdown 切片，切勿一次加载全部文件。
 
 ## 核心综述与决策
 - [全局综述与投放决策表](./ai/overview.md): 五层协作架构、六条共性共识、四要素清单与何时用哪份的决策矩阵
 - [关键张力与取舍](./ai/tensions.md): 5 组表面矛盾心法的阶段边界与调和原则
 
-## 提示词精读 (8)
+## 提示词精读 (9)
 - [高效批处理前置规范 (Work Efficiently)](./ai/docs/work-efficiently.md): [全局规则候选（需微调）] 针对“每多一轮交互都会重发整段历史对话”的底层机制，强迫 Coding Agent 尽量把无依赖的搜索、读写、修改和命令检查打包到同一轮并发完成，直接削减交互轮次与首字延迟（TTFT）。
 - [第一性原理架构重思挑战 (First-Principles Engineering Challenge)](./ai/docs/first-principles.md): [大重构专项（禁入全局）] 专门用来打破 AI 做代码评审时“只在旧代码上修修补补”的锚定效应：强制先彻底理解需求，再假设现有代码从未存在，通过 7 个反问和 3 套极端竞争方案推演架构上限，并用隔离 PoC 的实测数据说话。
 - [“更深而非更大”元提示词 (Deeper, Not Bigger (/sharpen))](./ai/docs/deeper-not-bigger.md): [高门槛任务前置改写器] 短短几句话构成极高密度的元提示词：用“更深而非更大”封死 AI 的注水倾向，先通过 4 个尖锐问题把顶级专家的隐性标准、一手原始材料、具体工具和第三方客观证据挖出来，再据此反写正式提示词。
@@ -15,6 +15,7 @@
 - [@poteto 与 AI 深度对话实战心法 (@poteto Prompting Playbook (via @SUOHA_AI))](./ai/docs/poteto-playbook.md): [日常对话准则与原话模版库] 前 Cursor / 现 Grok Bot 工程师 @poteto 的高密度实战心法：对强模型敢提“妄想级”目标而不打创可贴补丁；动手前先让 AI 复述或反向采访；词穷时坦白换专业术语；先从零裸跑，再把重复踩坑固化进强类型和脚本而不是冗长规则。
 - [规则与 Skill 盲测瘦身审计 (Audit Unstructured Agent-Facing Text (@poteto))](./ai/docs/context-audit-eval.md): [老仓库规则清扫与盲测] 把“减少无用规则文本”从口号变成可复现的科学实验：先盘点并把可机械检查的条款转成类型/Lint/测试，再对剩余文本做 A（全量）/ B（仅领域）/ C（极简根规则）三组盲测消融，凡未达预注册收益门槛的文字一律删除。
 - [生产核心黄金路径锁定与形式化验证 (Lock Golden User Paths (@KingBootoshi))](./ai/docs/golden-path-lockdown.md): [生产代码库加固专项] 把 @poteto 的“代码库即记忆”与 @alexlavaee 的形式化验证落成一套 7 步可执行工程提示词：先盘点全部黄金用户路径并收口唯一真相，再逐条补齐 TLA+ 状态机规格、防真空为真的破损反例配置、漂移锁、路径定向 E2E/Fuzz 测试与不可绕过的 CI 护栏，最后把 AGENTS.md 瘦身成一张轻地图。
+- [代码库与 Agent 提速 10 步运维手册 (Theo's Codebase Speedup Playbook (@theo / T3 Code))](./ai/docs/theo-codebase-speedup.md): [存量仓提速与清债专项（按步拆用，禁入全局）] T3 Code CEO @theo 发布的存量仓库提速与清债 10 步运维手册：先跨工具保留至少 6 个月会话历史作为遥测矿山，再依次审计算力与慢工具、深挖隐藏 10x 性能收益、将反复失败转为评估集、用“发现者 vs 辩护者”做只读垃圾代码审计（SLOP AUDIT）、降本止损、审慎清理积压 PR/Issue、数据驱动瘦身无用测试并并行提速 CI。
 
 ## 精准术语词典（去重总计 221 词）
 - [软件架构与工程术语 (120 词)](./ai/lexicon/arch120.md): 解耦、设计模式、接口契约、数据库、高并发缓存、前端工程、容错、安全、测试、可观测性、运维与 AI 编程控制

@@ -21,8 +21,8 @@ def validate_data(data: dict) -> None:
     docs_by_id = {d["id"]: d for d in data["docs"]}
     seg_ids_by_doc: dict[str, set[str]] = {}
 
-    if len(data["docs"]) != 8:
-        raise ValueError(f"Expected 8 docs, got {len(data['docs'])}")
+    if len(data["docs"]) != 9:
+        raise ValueError(f"Expected 9 docs, got {len(data['docs'])}")
     if len(data["tensions"]) != 5:
         raise ValueError(f"Expected 5 tensions, got {len(data['tensions'])}")
 
@@ -269,7 +269,8 @@ def build_ai_slices(data: dict) -> None:
                     d_lines.append(f"\n> **批注**：{seg['note']}")
                 d_lines.append("")
         else:
-            d_lines.extend(["## 完整心法", ""])
+            body_heading = doc.get("bodyHeading") or "完整心法"
+            d_lines.extend([f"## {body_heading}", ""])
             for seg in doc["segments"]:
                 d_lines.append(f"### {seg['label']}")
                 d_lines.append(seg["zh"])

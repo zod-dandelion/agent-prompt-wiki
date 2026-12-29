@@ -26,7 +26,7 @@ def main() -> None:
     assert m, "Could not locate embedded window.__WIKI_DATA__ JSON"
     raw_json = m.group(1).replace("<\\/", "</")
     data = json.loads(raw_json)
-    assert len(data["docs"]) == 8, f"Expected 8 docs, got {len(data['docs'])}"
+    assert len(data["docs"]) == 9, f"Expected 9 docs, got {len(data['docs'])}"
     assert len(data["lexicon"]) == 221, f"Expected 221 lexicon terms, got {len(data['lexicon'])}"
     core_cnt = sum(1 for t in data["lexicon"] if "core12" in t.get("sources", []))
     vibe_cnt = sum(1 for t in data["lexicon"] if "vibe85" in t.get("sources", []))
@@ -151,6 +151,17 @@ def main() -> None:
     assert len(gpl["segments"]) == 8, f"Expected golden-path-lockdown 8 segments (gpl-0..7), got {len(gpl['segments'])}"
     gpl_lite = next((t for t in (gpl.get("templates") or []) if t["id"] == "gpl-lite"), None)
     assert gpl_lite is not None, "Missing golden-path-lockdown lightweight template (gpl-lite)"
+
+    tcs = next(d for d in data["docs"] if d["id"] == "theo-codebase-speedup")
+    assert len(tcs["segments"]) == 11, f"Expected theo-codebase-speedup 11 segments (tcs-0..10), got {len(tcs['segments'])}"
+    tcs_tpls = {t["id"]: t for t in (tcs.get("templates") or [])}
+    assert set(tcs_tpls.keys()) == {"tcs-lite", "tcs-master"}, f"Unexpected theo templates: {set(tcs_tpls.keys())}"
+    assert len(tcs_tpls["tcs-master"]["prompt"].splitlines()) == 49, "tcs-master must preserve 49 lines"
+    for kw in ("COMPUTE WINS", "TOOL CALL WINS", "10WH (10x Win Hunt)", "SLOP AUDIT", "CI Win", "连续两轮", "过去 7 天", "没有数字就没有理论"):
+        assert kw in tcs_tpls["tcs-master"]["prompt"], f"tcs-master missing keyword: {kw}"
+    assert any(r.get("docId") == "theo-codebase-speedup" for r in data["overview"]["decisionMatrix"]), (
+        "overview.decisionMatrix missing theo-codebase-speedup row"
+    )
 
     # 3. Verbatim anchor checks across all 7 sources (normalize line-wraps inside parsed JSON)
     parsed_text = json.dumps(data, ensure_ascii=False).replace("\\n", " ")
