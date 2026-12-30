@@ -27,16 +27,16 @@ def main() -> None:
     raw_json = m.group(1).replace("<\\/", "</")
     data = json.loads(raw_json)
     assert len(data["docs"]) == 9, f"Expected 9 docs, got {len(data['docs'])}"
-    assert len(data["lexicon"]) == 221, f"Expected 221 lexicon terms, got {len(data['lexicon'])}"
+    assert len(data["lexicon"]) == 225, f"Expected 225 lexicon terms, got {len(data['lexicon'])}"
     core_cnt = sum(1 for t in data["lexicon"] if "core12" in t.get("sources", []))
     vibe_cnt = sum(1 for t in data["lexicon"] if "vibe85" in t.get("sources", []))
     think_cnt = sum(1 for t in data["lexicon"] if "think12" in t.get("sources", []))
     arch_cnt = sum(1 for t in data["lexicon"] if "arch120" in t.get("sources", []))
     assert core_cnt == 12, f"Expected core12=12, got {core_cnt}"
     assert vibe_cnt == 85, f"Expected vibe85=85, got {vibe_cnt}"
-    assert think_cnt == 12, f"Expected think12=12, got {think_cnt}"
+    assert think_cnt == 16, f"Expected think12=16, got {think_cnt}"
     assert arch_cnt == 120, f"Expected arch120=120, got {arch_cnt}"
-    assert len({t["en"].lower() for t in data["lexicon"]}) == 221, "Duplicate lexicon EN keys!"
+    assert len({t["en"].lower() for t in data["lexicon"]}) == 225, "Duplicate lexicon EN keys!"
     assert len(data["tensions"]) == 5, f"Expected 5 tensions, got {len(data['tensions'])}"
     assert len(data["resources"]) == 30, f"Expected 30 resources (6 native + 24 third-party), got {len(data['resources'])}"
     gate_prefix = "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。"
@@ -274,7 +274,7 @@ def main() -> None:
         "be empirical",
         "nuance tends to lead to slop",
         "extract-taste",
-        # Curated 12 Analytical & Critical Thinking Terms
+        # Curated Analytical & Critical Thinking Terms
         "Goodhart's Law",
         "Simpson's Paradox",
         "Confounding Variable",
@@ -283,6 +283,10 @@ def main() -> None:
         "Theory of Constraints",
         "Second-Order Thinking",
         "Occam's Razor",
+        "Bayesian Updating",
+        "Ladder of Inference",
+        "Pre-mortem",
+        "Map is not the Territory",
         # 120 Architecture & AI Engineering Terms (@Stanleysobest, 12 categories)
         "Single Responsibility Principle (SRP)",
         "Chain of Responsibility",
@@ -361,6 +365,14 @@ def main() -> None:
     )
     overview_md = (ROOT / "ai" / "overview.md").read_text(encoding="utf-8")
     assert "可玩原型与机制组合开发模板" in overview_md, "overview.md missing tpl-20 decision matrix entry"
+    think_md = (ROOT / "ai" / "lexicon" / "think12.md").read_text(encoding="utf-8")
+    assert "# 分析与批判思维术语（16 词）" in think_md, "think12.md missing 16-term heading"
+    for term_en in ("Bayesian Updating", "Ladder of Inference", "Pre-mortem", "Map is not the Territory"):
+        assert term_en in think_md, f"think12.md missing term: {term_en}"
+    assert "去重总计 225 词" in llms_text, "llms.txt missing updated 225 total count"
+    assert "[分析与批判思维术语 (16 词)](./ai/lexicon/think12.md)" in llms_text, (
+        "llms.txt missing updated think12 16-term link"
+    )
 
     # 7. Public-repo privacy & secret leak scan across publishable files
     leak_needles = [

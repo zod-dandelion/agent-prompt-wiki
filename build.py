@@ -40,13 +40,13 @@ def validate_data(data: dict) -> None:
         seg_ids_by_doc[doc["id"]] = seg_ids
 
     lex_ids = {t["id"] for t in data["lexicon"]}
-    if len(data["lexicon"]) != 221:
-        raise ValueError(f"Expected 221 lexicon terms, got {len(data['lexicon'])}")
+    if len(data["lexicon"]) != 225:
+        raise ValueError(f"Expected 225 lexicon terms, got {len(data['lexicon'])}")
     core_cnt = sum(1 for t in data["lexicon"] if "core12" in t.get("sources", []))
     vibe_cnt = sum(1 for t in data["lexicon"] if "vibe85" in t.get("sources", []))
     think_cnt = sum(1 for t in data["lexicon"] if "think12" in t.get("sources", []))
     arch_cnt = sum(1 for t in data["lexicon"] if "arch120" in t.get("sources", []))
-    if core_cnt != 12 or vibe_cnt != 85 or think_cnt != 12 or arch_cnt != 120:
+    if core_cnt != 12 or vibe_cnt != 85 or think_cnt != 16 or arch_cnt != 120:
         raise ValueError(
             f"Unexpected lexicon source counts: core12={core_cnt}, vibe85={vibe_cnt}, think12={think_cnt}, arch120={arch_cnt}"
         )
@@ -313,7 +313,7 @@ def build_ai_slices(data: dict) -> None:
         ("arch120", "软件架构与工程术语（120 词）", "archCategory", "archDesc"),
         ("vibe85", "Vibe Coding 视觉与交互术语（85 词）", "vibeCategory", "vibeDesc"),
         ("core12", "工程与系统核心术语（12 词）", "category", "effect"),
-        ("think12", "分析与批判思维术语（12 词）", "category", "effect"),
+        ("think12", "分析与批判思维术语（16 词）", "category", "effect"),
     ]
     for src_key, src_title, cat_field, desc_field in lex_sources:
         items = [t for t in data["lexicon"] if src_key in t.get("sources", [])]
@@ -376,7 +376,7 @@ def build_ai_slices(data: dict) -> None:
         "- [软件架构与工程术语 (120 词)](./ai/lexicon/arch120.md): 解耦、设计模式、接口契约、数据库、高并发缓存、前端工程、容错、安全、测试、可观测性、运维与 AI 编程控制",
         "- [Vibe Coding 视觉与交互术语 (85 词)](./ai/lexicon/vibe85.md): 视觉风格、光影质感、动画、鼠标交互、滚动、文字、布局与操作交互",
         "- [工程与系统核心术语 (12 词)](./ai/lexicon/core12.md): 游戏手感、界面体验与系统正确性（含 vacuously true 与 linearizability）",
-        "- [分析与批判思维术语 (12 词)](./ai/lexicon/think12.md): 评测防伪与架构决策思维（含 Goodhart's Law、Chesterton's Fence 等）",
+        "- [分析与批判思维术语 (16 词)](./ai/lexicon/think12.md): 评测防伪与架构决策思维（含 Goodhart's Law、Chesterton's Fence、Pre-mortem、Ladder of Inference 等）",
         "",
         f"## 原生 Web 能力与前端 UI 参考库 ({len(data['resources'])})",
         "- [6 项零依赖原生 Web 能力 + 24 个前端交互组件、动效与画布参考库](./ai/resources.md): <dialog>、Popover、<details>、light-dark()、content-visibility: auto、View Transitions；Sonner、cmdk、input-otp、NumberFlow、Embla Carousel、dnd-kit、React DayPicker、react-dropzone、TanStack Table、Floating UI；以及 Tone UI、AffectUI、Remotion Skills、Motion、Anime.js、Lottie、Manim、Motion Canvas、Konva 等链接与前置门槛指令",
