@@ -1162,6 +1162,7 @@ table.matrix-table tr:last-child td {
 .cat-res-canvas { --dot-color: #059669; }
 .cat-res-native { --dot-color: #0d9488; }
 .cat-res-ui { --dot-color: #d97706; }
+.cat-res-game { --dot-color: #ea580c; }
 
 /* Lexicon & Resource Flat Cards (Zero Inner Boxes) */
 .lexicon-grid,

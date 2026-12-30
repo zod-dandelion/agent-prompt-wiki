@@ -92,7 +92,7 @@
 
 > **批注**：对应本库新增独立精读《规则与 Skill 盲测瘦身审计》（#doc/context-audit-eval），专门用于拿 A/B/C 三组盲测验证哪些规则真该删。
 
-## 20 套即用模板
+## 21 套即用模板
 
 ### 1. 提出“妄想级”高上限目标
 - 适用：性能优化、删减冗余代码、强化测试覆盖时打破保守改动
@@ -324,6 +324,28 @@ AI 负责实现，产品判断和审美决策由人主导。
 - 交互式 500 机制组合器：https://davidnorman.dev/game-mixer/
 - Agent 专供 Markdown 清单：https://davidnorman.dev/game-mixer/mechanics.md
 - 上游机制词典 Game Mechanic Compendium（James West Jr.，CC BY 4.0）：https://compendium.tallmove.com/
+```
+
+### 21. 游戏美术风格定调与资产一致性模板（编辑扩展）
+- 适用：开发游戏原型、批量生成 2D/3D 资产或调用游戏 Agent Skill 前，先用“单一流派 + 4 色主色板 + 3 项光影/材质锚点 + 禁用项”锁定统一美术圣经，避免角色、场景与 UI 画风割裂（编辑扩展，参考经典独立游戏美学拆解方法）
+- 慎用：普通信息展示网页或企业后台表单（请改用模板 16 与 Vibe 视觉词）
+
+```text
+在生成任何游戏美术资产、3D 场景或原型画面前，先帮我起草一份 1 页以内的《视觉风格锁定单》，等我确认后再批量出图或写渲染代码：
+- 目标题材与视角：<例如 2D 横版动作 / 45° 等距战术 / 低模探索 / 1-Bit 解谜>
+- 主选风格锚点（每次严格只选 1 项，禁止混搭）：<从下方 20 项挑 1 项，或自填>
+- 情绪关键词：<2–3 个，例如孤寂雾气 / 炽烈街机 / 温暖田园>
+
+按以下 4 要素输出锁定单：
+1. 核心 4 色主色板：给出 4 个具体 Hex 色值并标明分工（背景底色 / 环境主调 / 主角与交互高亮 / 描边或暗部锚点），严格控制非必要杂色。
+2. 3 条视觉构成锚点：分别定死线条/轮廓处理（如粗墨描边、无描边平涂或像素硬边）、光影/景深层次（如二阶卡通阴影、移轴虚化、体积光或 Ordered Dithering）与材质肌理（如水彩纸纹、油画刮刀或 16×16 像素网格）。
+3. 角色与场景分离规则：明确主角如何在高密度战斗或复杂背景中保持瞬间可读（如低饱和背景衬高饱和角色、纯白剪影配深色雾景），并给出可复用的中英双语资产提示词底座。
+4. 明确禁用项与一致性检查：列出至少 3 条禁止出现的违和元素（如禁止现代光晕/平滑渐变/混用像素密度），并在产出首批 2–3 个资产后同屏对比色板与轮廓粗细，不统一先返修再扩产。
+
+常见 20 种游戏视觉流派锚点速查（仅作风格术语参考，勿照抄现有作品受版权保护的角色与商标）：
+- 2D 手绘与像素：1930s rubber-hose cel（橡皮管赛璐璐）、hand-drawn gothic ink（手绘暗黑哥特）、16-bit cozy pixel（田园像素）、HD-2D tilt-shift diorama（HD-2D 移轴像素）、luminous hand-painted forest（发光手绘层次）、translucent watercolor geometry（通透水彩几何）、monochrome noir silhouette（黑白剪影雾光）
+- 漫画、版画与东方笔墨：heavy-ink comic impasto（美漫重黑影厚涂）、expressionist oil impasto（表现主义刮刀油画）、bold crosshatch comic（美式粗线排线漫画）、gothic woodcut etching（哥特硬派钢笔版画）、pop-art comic collage（波普撕纸漫画）、sumi-e & ukiyo-e wash（水墨浮世绘）
+- 3D 风格化与极简渲染：two-tone cel-shaded open world（二阶卡通渲染）、16x16 voxel sandbox（方块体素）、warm layered low-poly（暖调层叠低模空气雾）、minimalist sunlit geometry（极简大面光影）、isometric optical minimalism（等距错视极简）、dark stop-motion miniature（暗黑微缩定格人偶）、1-bit ordered Bayer dithering（1-Bit 单色点阵抖动）
 ```
 
 ## 实战印证

@@ -241,7 +241,7 @@
           <span class="nav-count">${DATA.lexicon.length}</span>
         </button>
         <button class="nav-item ${isResources ? "active" : ""}" data-nav="#resources">
-          <span class="nav-item-text">前端 UI 与动效参考库</span>
+          <span class="nav-item-text">UI、动效与游戏资产参考库</span>
           <span class="nav-count">${(DATA.resources || []).length}</span>
         </button>
       </div>
@@ -259,7 +259,7 @@
     } else if (r.view === "lexicon") {
       el.innerHTML = `<span>词库</span> / <strong>精准术语 (${DATA.lexicon.length})</strong>`;
     } else if (r.view === "resources") {
-      el.innerHTML = `<span>参考库</span> / <strong>前端 UI 与动效 (${(DATA.resources || []).length})</strong>`;
+      el.innerHTML = `<span>参考库</span> / <strong>UI、动效与游戏资产 (${(DATA.resources || []).length})</strong>`;
     } else if (r.view === "tensions") {
       el.innerHTML = `<span>总览</span> / <strong>关键张力与取舍</strong>`;
     } else if (r.view === "doc") {
@@ -682,7 +682,8 @@
     "Web 交互动效与补间引擎": "cat-res-motion",
     "程序化视频与数学演示": "cat-res-video",
     "2D/3D 画布与图形导出": "cat-res-canvas",
-    "零依赖原生 Web 能力": "cat-res-native"
+    "零依赖原生 Web 能力": "cat-res-native",
+    "AI 游戏与 3D 资产工具": "cat-res-game"
   };
 
   function catClass(cat) {
@@ -1014,7 +1015,8 @@
     "高频交互与无头组件": "交互组件",
     "Web 交互动效与补间引擎": "动效补间",
     "程序化视频与数学演示": "程序化视频",
-    "2D/3D 画布与图形导出": "画布与导出"
+    "2D/3D 画布与图形导出": "画布与导出",
+    "AI 游戏与 3D 资产工具": "游戏与 3D"
   };
 
   function getFilteredResources() {
@@ -1081,7 +1083,8 @@
       "高频交互与无头组件",
       "Web 交互动效与补间引擎",
       "程序化视频与数学演示",
-      "2D/3D 画布与图形导出"
+      "2D/3D 画布与图形导出",
+      "AI 游戏与 3D 资产工具"
     ];
     const filterHtml = [
       `<button class="filter-pill ${state.resCategory === "全部" ? "active" : ""}" data-res-cat="全部">全部 ${list.length}</button>`,
@@ -1095,8 +1098,8 @@
     return `
       <div class="view-stage">
         <header class="page-head">
-          <h1 class="page-title">前端 UI 与动效参考库</h1>
-          <p class="page-lead">先用零依赖原生 Web 能力，确认无法实现后再挑 1 个对口第三方库连同前置门槛指令交给 Agent。</p>
+          <h1 class="page-title">UI、动效与游戏资产参考库</h1>
+          <p class="page-lead">Web 界面先用零依赖原生能力，确认无法实现后再挑 1 个对口前端库；做游戏与 3D 资产则按需接入开源 Agent Skill / 引擎，先核对依赖与示例资产许可边界。</p>
         </header>
 
         <div class="controls-bar">

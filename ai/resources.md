@@ -1,4 +1,4 @@
-# 原生 Web 能力（6）与前端 UI/动效参考库（24）
+# 原生 Web 能力（6）、前端参考库（24）与游戏/3D 工具（7）
 
 ## 零依赖原生 Web 能力 (6)
 
@@ -221,3 +221,54 @@
 - 简介: 浮层定位与交互底层引擎，精准计算视口边界防裁切翻转（flip）、偏移（shift）、箭头定位与虚拟锚点；常规轻浮层优先用原生 Popover + CSS 锚点定位，确需复杂碰撞控制或旧浏览器兼容时再引入。
 - 适用: 复杂视口防裁切下拉菜单、气泡提示（Tooltip）、右键菜单与虚拟锚点浮层
 - 喂给 Agent 的指令: `仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/floating-ui/floating-ui 实现浮层防裁切定位（flip/shift/offset 与箭头位置），常规轻浮层请先评估原生 Popover + CSS Anchor Positioning 是否已够用。`
+
+## AI 游戏与 3D 资产工具 (7)
+
+### agent-sprite-forge（开源 Agent 工具）
+- URL: https://github.com/0x0funky/agent-sprite-forge
+- 技术栈: Python · Agent Skills · 2D Game Art (MIT)
+- 简介: 面向 Coding Agent 的 2D 游戏美术与浏览器小游戏技能包，涵盖角色、动作序列、地图与可玩网页游戏生成，官方 README 明确支持 Claude Code、Codex、Grok 与 Antigravity，无需额外 API Key。
+- 适用: 用 AI 订阅直接生成 2D 像素/精灵角色、动作帧、地图与可运行浏览器原型
+- 喂给 Agent 的指令: `接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请先查看 https://github.com/0x0funky/agent-sprite-forge 的技能说明与 Python 环境要求，结合当前项目的《视觉风格锁定单》（可先跑 tpl-21）生成统一画风的 2D 角色、动作或地图资产。`
+
+### Humanoit（开源 Agent 工具）
+- URL: https://github.com/azakhary/humanoit
+- 技术栈: Three.js · Browser 3D Character · GLB/OBJ (MIT)
+- 简介: 浏览器端开源 3D 角色编辑器（基于 Three.js，需 Node.js 22.12+），支持捏脸塑形、发丝造型、服装设计与动画编辑并导出 GLB/OBJ，仓库自带 AGENTS.md 协作说明。
+- 适用: 为 Web/独立游戏快速捏制并导出可驱动 3D 角色模型（GLB/OBJ）
+- 喂给 Agent 的指令: `接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请参考 https://github.com/azakhary/humanoit 的 AGENTS.md 与导出规范（本地运行需 Node.js 22.12+），协助定制或接入 GLB/OBJ 3D 角色资产并核对浏览器兼容性。`
+
+### Bob（开源 Agent 工具）
+- URL: https://github.com/Bndrwe/bob
+- 技术栈: Single Binary · 3D Engine · MCP / AI Agents (MIT)
+- 简介: 专为 AI Agent 打造的 3D 建模、灯光与渲染引擎，约 1.2 MB 零依赖单文件，支持 MCP 接入与“编写脚本 -> 读取检查反馈 -> 自动修正”闭环，产物可导入 Blender 继续精修。
+- 适用: 让 Agent 自主编写脚本生成 3D 道具、打光布景并渲染预览图/视频
+- 喂给 Agent 的指令: `接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请查阅 https://github.com/Bndrwe/bob 的安装与脚本/MCP 说明，用 Bob 脚本构建目标 3D 道具或灯光场景，并根据检查回显迭代修正几何与光照问题后再导出。`
+
+### MapSynth (原 Matsynth)（开源 Agent 工具）
+- URL: https://github.com/xirtus/Matsynth
+- 技术栈: Rust · Procedural PBR Textures (MPL-2.0)
+- 简介: 用数学模拟地表形成过程（树皮开裂、落叶腐殖、岩石风化）的开源程序化 PBR 纹理引擎，输出 albedo、OpenGL normal、roughness 与 height 贴图。作者已更名为 MapSynth 以区分 HuggingFace 的 MatSynth 数据集。
+- 适用: 无需大体积扫描照片，以参数化方式合成无缝 PBR 材质贴图
+- 喂给 Agent 的指令: `接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请先查阅 https://github.com/xirtus/Matsynth（现名 MapSynth，注意区分同名数据集）的 Rust 构建方式与预设清单，按目标材质参数生成 albedo/normal/roughness/height 贴图并验证平铺效果。`
+
+### Conceptual Smooth Rigging（开源 Agent 工具）
+- URL: https://github.com/gokayfem/conceptual-smooth-rigging
+- 技术栈: Python · Blender · Agent Skill / Gemini Ext (MIT*)
+- 简介: 面向 AI Agent 的 Blender 骨骼绑定、动作制作与形变自检工作流（提供 .claude-plugin、gemini-extension.json 与 AGENTS.md）。注意官方 README 声明 Warrior.blend、Weir.blend 与演示媒体不含在 MIT 许可内。
+- 适用: 让 Agent 在 Blender 中新建绑定、把参考动作转为可编辑动画或修复穿模/塌陷形变
+- 喂给 Agent 的指令: `接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请先阅读 https://github.com/gokayfem/conceptual-smooth-rigging 的 AGENTS.md 与资产许可警示（示范 .blend 与媒体文件不受 MIT 覆盖），再按其形变自检流程处理当前 Blender 绑定或动画。`
+
+### dotta-experiments（开源 Agent 工具）
+- URL: https://github.com/aimrdy/dotta-experiments
+- 技术栈: Three.js · WebGPU · Hi-Bit 3D Pixel Skill (MIT)
+- 简介: 专注于 Hi-Bit 风格（把真实 3D 模型渲染成锐利像素画）的 Claude Code 技能包，基于 WebGPU 与 Three.js，引导 Agent 多角度观察并自修模型，内含武士刀、可拆解 80 零件手枪与 F-35 示例。
+- 适用: 制作带 3D 透视旋转感的 Hi-Bit 像素风武器、载具或硬表面道具
+- 喂给 Agent 的指令: `接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请先查阅 https://github.com/aimrdy/dotta-experiments 中的 skill 流程与 Three.js/WebGPU 配置，按其多视角自检方法把目标道具构建为 Hi-Bit 像素风 3D 模型。`
+
+### flyaroundbkk（开源 Agent 工具）
+- URL: https://github.com/pk-code-pk/flyaroundbkk
+- 技术栈: JavaScript · Three.js · City Pipeline Skill (MIT)
+- 简介: 纯 JS + Three.js 的浏览器 3D 真实城市飞行沙盒（需 Node.js 20.11+），核心价值是附带 .claude/skills/fly-around-city/SKILL.md，可用几条命令把其他真实城市的公开建筑/道路数据生成可交互 3D 场景。
+- 适用: 快速构建真实城市 3D 飞行/漫游原型或参考其城市数据管线 Skill
+- 喂给 Agent 的指令: `接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请先查阅 https://github.com/pk-code-pk/flyaroundbkk 中的 .claude/skills/fly-around-city/SKILL.md 与 DATA.md（需 Node.js 20.11+），确认目标城市公开数据来源与许可后再启动场景生成。`

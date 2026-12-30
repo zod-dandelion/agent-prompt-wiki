@@ -61,20 +61,27 @@ def validate_data(data: dict) -> None:
             raise ValueError(f"Duplicate lexicon term: {t['en']}")
         seen_en.add(ek)
 
-    if len(data["resources"]) != 30:
-        raise ValueError(f"Expected 30 resources (6 native + 24 third-party), got {len(data['resources'])}")
+    if len(data["resources"]) != 37:
+        raise ValueError(f"Expected 37 resources (6 native + 24 web3p + 7 agent_tool), got {len(data['resources'])}")
     gate_prefix = "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。"
+    tool_gate_prefix = "接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。"
     native_cnt = sum(1 for r in data["resources"] if r.get("isNative"))
-    third_party_cnt = len(data["resources"]) - native_cnt
-    if native_cnt != 6 or third_party_cnt != 24:
-        raise ValueError(f"Expected native=6 and third_party=24, got native={native_cnt}, third_party={third_party_cnt}")
+    agent_tool_cnt = sum(1 for r in data["resources"] if r.get("kind") == "agent-tool")
+    web_third_cnt = len(data["resources"]) - native_cnt - agent_tool_cnt
+    if native_cnt != 6 or web_third_cnt != 24 or agent_tool_cnt != 7:
+        raise ValueError(
+            f"Expected native=6, web3p=24, agent_tool=7; got native={native_cnt}, web3p={web_third_cnt}, agent_tool={agent_tool_cnt}"
+        )
     seen_urls: set[str] = set()
     for res in data["resources"]:
         for req in ("id", "num", "name", "category", "url", "summary", "bestFor", "agentPrompt"):
             val = res.get(req)
             if not val or (isinstance(val, str) and not val.strip()):
                 raise ValueError(f"Resource {res.get('id')} missing {req}")
-        if not res.get("isNative") and not res["agentPrompt"].startswith(gate_prefix):
+        if res.get("kind") == "agent-tool":
+            if not res["agentPrompt"].startswith(tool_gate_prefix):
+                raise ValueError(f"Agent tool resource {res.get('id')} missing agent-tool gate prefix")
+        elif not res.get("isNative") and not res["agentPrompt"].startswith(gate_prefix):
             raise ValueError(f"Third-party resource {res.get('id')} missing native-first gate prefix")
         if res["url"] in seen_urls:
             raise ValueError(f"Duplicate resource URL: {res['url']}")
@@ -337,12 +344,18 @@ def build_ai_slices(data: dict) -> None:
     for r in data["resources"]:
         res_grouped.setdefault(r["category"], []).append(r)
     native_cnt = sum(1 for r in data["resources"] if r.get("isNative"))
-    third_cnt = len(data["resources"]) - native_cnt
-    r_lines = [f"# 原生 Web 能力（{native_cnt}）与前端 UI/动效参考库（{third_cnt}）", ""]
+    agent_tool_cnt = sum(1 for r in data["resources"] if r.get("kind") == "agent-tool")
+    web_third_cnt = len(data["resources"]) - native_cnt - agent_tool_cnt
+    r_lines = [f"# 原生 Web 能力（{native_cnt}）、前端参考库（{web_third_cnt}）与游戏/3D 工具（{agent_tool_cnt}）", ""]
     for cat, cat_items in res_grouped.items():
         r_lines.extend([f"## {cat} ({len(cat_items)})", ""])
         for r in cat_items:
-            kind = "零依赖原生" if r.get("isNative") else "第三方库"
+            if r.get("isNative"):
+                kind = "零依赖原生"
+            elif r.get("kind") == "agent-tool":
+                kind = "开源 Agent 工具"
+            else:
+                kind = "第三方库"
             r_lines.extend([
                 f"### {r['name']}（{kind}）",
                 f"- URL: {r['url']}",
@@ -378,8 +391,8 @@ def build_ai_slices(data: dict) -> None:
         "- [工程与系统核心术语 (12 词)](./ai/lexicon/core12.md): 游戏手感、界面体验与系统正确性（含 vacuously true 与 linearizability）",
         "- [分析与批判思维术语 (16 词)](./ai/lexicon/think12.md): 评测防伪与架构决策思维（含 Goodhart's Law、Chesterton's Fence、Pre-mortem、Ladder of Inference 等）",
         "",
-        f"## 原生 Web 能力与前端 UI 参考库 ({len(data['resources'])})",
-        "- [6 项零依赖原生 Web 能力 + 24 个前端交互组件、动效与画布参考库](./ai/resources.md): <dialog>、Popover、<details>、light-dark()、content-visibility: auto、View Transitions；Sonner、cmdk、input-otp、NumberFlow、Embla Carousel、dnd-kit、React DayPicker、react-dropzone、TanStack Table、Floating UI；以及 Tone UI、AffectUI、Remotion Skills、Motion、Anime.js、Lottie、Manim、Motion Canvas、Konva 等链接与前置门槛指令",
+        f"## 原生 Web 能力、前端参考库与游戏/3D 工具 ({len(data['resources'])})",
+        "- [6 项原生 Web 能力 + 24 个前端参考库 + 7 个 AI 游戏/3D 开源工具](./ai/resources.md): <dialog>、Popover、<details>、light-dark()、content-visibility: auto、View Transitions；Sonner、cmdk、Motion、Konva 等前端库；以及 agent-sprite-forge、Humanoit、Bob、MapSynth、Conceptual Smooth Rigging、dotta-experiments、flyaroundbkk 游戏与 3D Agent 工具",
     ])
     _write_md(LLMS_TXT, "\n".join(llms_lines))
     print(f"Built {LLMS_TXT} ({LLMS_TXT.stat().st_size} bytes) + AI slices under {AI_DIR}")

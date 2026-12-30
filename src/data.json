@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Agent 提示词与协作心法 Wiki",
-    "subtitle": "9 篇精读、225 条精准术语、6 项原生 Web 能力 + 24 个参考库与 5 组张力提炼",
+    "subtitle": "9 篇精读、225 条精准术语、6 项原生 Web 能力 + 24 个前端参考库 + 7 个游戏/3D 工具与 5 组张力提炼",
     "updatedAt": "2026-12-30",
     "sourcesCount": 16
   },
@@ -299,6 +299,15 @@
         "keyPitfall": "不要跳过实现前的规则冲突确认与单规则消融测试；线上 500 条机制源为外部参考，未做本地镜像且仅上游 Game Mechanic Compendium 标明 CC BY 4.0。"
       },
       {
+        "source": "游戏美术风格定调与资产一致性模板",
+        "docId": "poteto-playbook",
+        "target": "#doc/poteto-playbook#tpl-21",
+        "placement": "游戏视觉与生图定调模板",
+        "whenToUse": "开始生成游戏贴图、角色精灵、3D 道具或搭建原型前，先锁死单一风格流派、4 色主色板、3 个光影/材质锚点与禁用项，防止不同资产画风漂移（可与 tpl-20 及游戏/3D 工具仓配合）。",
+        "whenNotToUse": "纯后端或普通企业后台界面（常规 Web UI 请用模板 16 设计原则与 Vibe 术语）。",
+        "keyPitfall": "单次项目只选 1 种主风格，切勿混拼多个流派关键词；这类配方用于统一生图与美术方向，不等于实时 Shader 代码参数。"
+      },
+      {
         "source": "225 词精准术语词典（工程 12 + 架构 120 + Vibe 85 + 思维 16，去重）",
         "docId": "lexicon",
         "placement": "高频词汇弹药库",
@@ -331,12 +340,12 @@
         "keyPitfall": "2x/4x/10x 只是写在提示词里的锚定目标而非实测结果；步骤 08/10 只适合中大型多人活跃仓，个人项目改用文末 4 步精简版。"
       },
       {
-        "source": "前端原生 Web 能力（6）与参考库（24）",
+        "source": "原生 Web 能力（6）、前端参考库（24）与游戏/3D 工具（7）",
         "docId": "resources",
-        "placement": "前端与动效外挂文档库",
-        "whenToUse": "开发前端组件、高频业务交互（Toast/指令面板/表格/日历/拖拽/上传/浮层）、微交互动效、2D/3D 画布或程序化视频时，优先查看 6 项零依赖原生 Web 能力；确认原生无法实现后，再挑 1 个对口第三方库贴给 Agent 阅读与遵循。",
-        "whenNotToUse": "普通信息页切忌同时引入多个重型动画或画布引擎导致包体积膨胀。",
-        "keyPitfall": "先让 Agent 核对当前已安装版本文档，不要凭旧记忆混用不同大版本的 API。"
+        "placement": "前端与游戏资产外挂文档库",
+        "whenToUse": "开发前端界面、交互动效或程序化视频时，先查 6 项零依赖原生 Web 能力再挑 1 个对口前端库；做 AI 游戏 2D/3D 角色、场景、绑定、材质或城市原型时，从 7 个开源 Agent 工具中按需接入。",
+        "whenNotToUse": "普通信息页切忌堆砌重型动画/画布引擎；纯 Web 表单无需引入 Blender/Rust 资产工具链。",
+        "keyPitfall": "前端库先核对已安装版本文档；游戏与 3D 开源仓接入前先读 README/SKILL.md、确认本地依赖，并核查示范 .blend 或地理素材是否包含在代码开源许可内。"
       }
     ],
     "quickChecklist": {
@@ -1070,6 +1079,13 @@
           "useCase": "设计游戏玩法或复杂交互原型时，先限定单场景范围并确认规则冲突，再用固定随机种子、隐藏状态调试视图与消融测试验证机制是否真正影响玩家决策（灵感源自 David Norman 的 Game Mechanic Mixer Agent Brief）",
           "dontUse": "已经定型的大型生产系统，或不需要规则交互验证的静态展示页面",
           "prompt": "请帮我做一个最小可玩原型，把以下两条核心机制组合起来验证玩法是否成立：\n- 机制 A：<填写规则名称、一句话行为或参考案例>\n- 机制 B：<填写规则名称、一句话行为或参考案例>\n- 目标与场景：<填写游戏题材或交互背景；若留空则先给我 2–3 组候选组合拍板>\n\n按以下 4 步约束执行：\n1. 限定原型范围：只做一个房间或单次遭遇、一个明确玩家目标和一键重置；若当前为空项目，默认输出零依赖单文件离线 HTML；使用原创占位美术、角色与关卡布局。\n2. 确定性与可观测性：动手前先写清初始状态、输入顺序与精确结算结果；所有随机行为必须固定随机种子或记录随机结果，并用相同输入重放复现；把隐藏信息放进独立调试视图，便于排查。\n3. 实现前确认规则冲突：针对机制 A 与机制 B 的交互，列出 2 个最关键的边界冲突（触发先后、状态保留、资源结算），等我确认答案后再写代码。\n4. 行为验证与消融测试（Ablation Test）：实跑至少 1 个成功路径、1 个失败路径和 1 个双机制交互边界；再把其中一条规则关闭后重跑，明确说明关掉后玩家失去了哪个有意义的决策。最后交付启动命令、操作说明、真实测试输出，以及仍需真人上手试玩判断的手感项。\n\n外部机制参考（按需读取，勿整库照搬；本模板为编辑扩展，灵感来自 David Norman 的 Game Mechanic Mixer Agent Brief）：\n- 交互式 500 机制组合器：https://davidnorman.dev/game-mixer/\n- Agent 专供 Markdown 清单：https://davidnorman.dev/game-mixer/mechanics.md\n- 上游机制词典 Game Mechanic Compendium（James West Jr.，CC BY 4.0）：https://compendium.tallmove.com/"
+        },
+        {
+          "id": "tpl-21",
+          "title": "21. 游戏美术风格定调与资产一致性模板（编辑扩展）",
+          "useCase": "开发游戏原型、批量生成 2D/3D 资产或调用游戏 Agent Skill 前，先用“单一流派 + 4 色主色板 + 3 项光影/材质锚点 + 禁用项”锁定统一美术圣经，避免角色、场景与 UI 画风割裂（编辑扩展，参考经典独立游戏美学拆解方法）",
+          "dontUse": "普通信息展示网页或企业后台表单（请改用模板 16 与 Vibe 视觉词）",
+          "prompt": "在生成任何游戏美术资产、3D 场景或原型画面前，先帮我起草一份 1 页以内的《视觉风格锁定单》，等我确认后再批量出图或写渲染代码：\n- 目标题材与视角：<例如 2D 横版动作 / 45° 等距战术 / 低模探索 / 1-Bit 解谜>\n- 主选风格锚点（每次严格只选 1 项，禁止混搭）：<从下方 20 项挑 1 项，或自填>\n- 情绪关键词：<2–3 个，例如孤寂雾气 / 炽烈街机 / 温暖田园>\n\n按以下 4 要素输出锁定单：\n1. 核心 4 色主色板：给出 4 个具体 Hex 色值并标明分工（背景底色 / 环境主调 / 主角与交互高亮 / 描边或暗部锚点），严格控制非必要杂色。\n2. 3 条视觉构成锚点：分别定死线条/轮廓处理（如粗墨描边、无描边平涂或像素硬边）、光影/景深层次（如二阶卡通阴影、移轴虚化、体积光或 Ordered Dithering）与材质肌理（如水彩纸纹、油画刮刀或 16×16 像素网格）。\n3. 角色与场景分离规则：明确主角如何在高密度战斗或复杂背景中保持瞬间可读（如低饱和背景衬高饱和角色、纯白剪影配深色雾景），并给出可复用的中英双语资产提示词底座。\n4. 明确禁用项与一致性检查：列出至少 3 条禁止出现的违和元素（如禁止现代光晕/平滑渐变/混用像素密度），并在产出首批 2–3 个资产后同屏对比色板与轮廓粗细，不统一先返修再扩产。\n\n常见 20 种游戏视觉流派锚点速查（仅作风格术语参考，勿照抄现有作品受版权保护的角色与商标）：\n- 2D 手绘与像素：1930s rubber-hose cel（橡皮管赛璐璐）、hand-drawn gothic ink（手绘暗黑哥特）、16-bit cozy pixel（田园像素）、HD-2D tilt-shift diorama（HD-2D 移轴像素）、luminous hand-painted forest（发光手绘层次）、translucent watercolor geometry（通透水彩几何）、monochrome noir silhouette（黑白剪影雾光）\n- 漫画、版画与东方笔墨：heavy-ink comic impasto（美漫重黑影厚涂）、expressionist oil impasto（表现主义刮刀油画）、bold crosshatch comic（美式粗线排线漫画）、gothic woodcut etching（哥特硬派钢笔版画）、pop-art comic collage（波普撕纸漫画）、sumi-e & ukiyo-e wash（水墨浮世绘）\n- 3D 风格化与极简渲染：two-tone cel-shaded open world（二阶卡通渲染）、16x16 voxel sandbox（方块体素）、warm layered low-poly（暖调层叠低模空气雾）、minimalist sunlit geometry（极简大面光影）、isometric optical minimalism（等距错视极简）、dark stop-motion miniature（暗黑微缩定格人偶）、1-bit ordered Bayer dithering（1-Bit 单色点阵抖动）"
         }
       ],
       "leverageLadder": [
@@ -5539,6 +5555,97 @@
       "summary": "浮层定位与交互底层引擎，精准计算视口边界防裁切翻转（flip）、偏移（shift）、箭头定位与虚拟锚点；常规轻浮层优先用原生 Popover + CSS 锚点定位，确需复杂碰撞控制或旧浏览器兼容时再引入。",
       "bestFor": "复杂视口防裁切下拉菜单、气泡提示（Tooltip）、右键菜单与虚拟锚点浮层",
       "agentPrompt": "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。请参考 https://github.com/floating-ui/floating-ui 实现浮层防裁切定位（flip/shift/offset 与箭头位置），常规轻浮层请先评估原生 Popover + CSS Anchor Positioning 是否已够用。"
+    },
+    {
+      "id": "res-25",
+      "num": "25",
+      "name": "agent-sprite-forge",
+      "category": "AI 游戏与 3D 资产工具",
+      "isNative": false,
+      "kind": "agent-tool",
+      "url": "https://github.com/0x0funky/agent-sprite-forge",
+      "stack": "Python · Agent Skills · 2D Game Art (MIT)",
+      "summary": "面向 Coding Agent 的 2D 游戏美术与浏览器小游戏技能包，涵盖角色、动作序列、地图与可玩网页游戏生成，官方 README 明确支持 Claude Code、Codex、Grok 与 Antigravity，无需额外 API Key。",
+      "bestFor": "用 AI 订阅直接生成 2D 像素/精灵角色、动作帧、地图与可运行浏览器原型",
+      "agentPrompt": "接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请先查看 https://github.com/0x0funky/agent-sprite-forge 的技能说明与 Python 环境要求，结合当前项目的《视觉风格锁定单》（可先跑 tpl-21）生成统一画风的 2D 角色、动作或地图资产。"
+    },
+    {
+      "id": "res-26",
+      "num": "26",
+      "name": "Humanoit",
+      "category": "AI 游戏与 3D 资产工具",
+      "isNative": false,
+      "kind": "agent-tool",
+      "url": "https://github.com/azakhary/humanoit",
+      "stack": "Three.js · Browser 3D Character · GLB/OBJ (MIT)",
+      "summary": "浏览器端开源 3D 角色编辑器（基于 Three.js，需 Node.js 22.12+），支持捏脸塑形、发丝造型、服装设计与动画编辑并导出 GLB/OBJ，仓库自带 AGENTS.md 协作说明。",
+      "bestFor": "为 Web/独立游戏快速捏制并导出可驱动 3D 角色模型（GLB/OBJ）",
+      "agentPrompt": "接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请参考 https://github.com/azakhary/humanoit 的 AGENTS.md 与导出规范（本地运行需 Node.js 22.12+），协助定制或接入 GLB/OBJ 3D 角色资产并核对浏览器兼容性。"
+    },
+    {
+      "id": "res-27",
+      "num": "27",
+      "name": "Bob",
+      "category": "AI 游戏与 3D 资产工具",
+      "isNative": false,
+      "kind": "agent-tool",
+      "url": "https://github.com/Bndrwe/bob",
+      "stack": "Single Binary · 3D Engine · MCP / AI Agents (MIT)",
+      "summary": "专为 AI Agent 打造的 3D 建模、灯光与渲染引擎，约 1.2 MB 零依赖单文件，支持 MCP 接入与“编写脚本 -> 读取检查反馈 -> 自动修正”闭环，产物可导入 Blender 继续精修。",
+      "bestFor": "让 Agent 自主编写脚本生成 3D 道具、打光布景并渲染预览图/视频",
+      "agentPrompt": "接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请查阅 https://github.com/Bndrwe/bob 的安装与脚本/MCP 说明，用 Bob 脚本构建目标 3D 道具或灯光场景，并根据检查回显迭代修正几何与光照问题后再导出。"
+    },
+    {
+      "id": "res-28",
+      "num": "28",
+      "name": "MapSynth (原 Matsynth)",
+      "category": "AI 游戏与 3D 资产工具",
+      "isNative": false,
+      "kind": "agent-tool",
+      "url": "https://github.com/xirtus/Matsynth",
+      "stack": "Rust · Procedural PBR Textures (MPL-2.0)",
+      "summary": "用数学模拟地表形成过程（树皮开裂、落叶腐殖、岩石风化）的开源程序化 PBR 纹理引擎，输出 albedo、OpenGL normal、roughness 与 height 贴图。作者已更名为 MapSynth 以区分 HuggingFace 的 MatSynth 数据集。",
+      "bestFor": "无需大体积扫描照片，以参数化方式合成无缝 PBR 材质贴图",
+      "agentPrompt": "接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请先查阅 https://github.com/xirtus/Matsynth（现名 MapSynth，注意区分同名数据集）的 Rust 构建方式与预设清单，按目标材质参数生成 albedo/normal/roughness/height 贴图并验证平铺效果。"
+    },
+    {
+      "id": "res-29",
+      "num": "29",
+      "name": "Conceptual Smooth Rigging",
+      "category": "AI 游戏与 3D 资产工具",
+      "isNative": false,
+      "kind": "agent-tool",
+      "url": "https://github.com/gokayfem/conceptual-smooth-rigging",
+      "stack": "Python · Blender · Agent Skill / Gemini Ext (MIT*)",
+      "summary": "面向 AI Agent 的 Blender 骨骼绑定、动作制作与形变自检工作流（提供 .claude-plugin、gemini-extension.json 与 AGENTS.md）。注意官方 README 声明 Warrior.blend、Weir.blend 与演示媒体不含在 MIT 许可内。",
+      "bestFor": "让 Agent 在 Blender 中新建绑定、把参考动作转为可编辑动画或修复穿模/塌陷形变",
+      "agentPrompt": "接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请先阅读 https://github.com/gokayfem/conceptual-smooth-rigging 的 AGENTS.md 与资产许可警示（示范 .blend 与媒体文件不受 MIT 覆盖），再按其形变自检流程处理当前 Blender 绑定或动画。"
+    },
+    {
+      "id": "res-30",
+      "num": "30",
+      "name": "dotta-experiments",
+      "category": "AI 游戏与 3D 资产工具",
+      "isNative": false,
+      "kind": "agent-tool",
+      "url": "https://github.com/aimrdy/dotta-experiments",
+      "stack": "Three.js · WebGPU · Hi-Bit 3D Pixel Skill (MIT)",
+      "summary": "专注于 Hi-Bit 风格（把真实 3D 模型渲染成锐利像素画）的 Claude Code 技能包，基于 WebGPU 与 Three.js，引导 Agent 多角度观察并自修模型，内含武士刀、可拆解 80 零件手枪与 F-35 示例。",
+      "bestFor": "制作带 3D 透视旋转感的 Hi-Bit 像素风武器、载具或硬表面道具",
+      "agentPrompt": "接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请先查阅 https://github.com/aimrdy/dotta-experiments 中的 skill 流程与 Three.js/WebGPU 配置，按其多视角自检方法把目标道具构建为 Hi-Bit 像素风 3D 模型。"
+    },
+    {
+      "id": "res-31",
+      "num": "31",
+      "name": "flyaroundbkk",
+      "category": "AI 游戏与 3D 资产工具",
+      "isNative": false,
+      "kind": "agent-tool",
+      "url": "https://github.com/pk-code-pk/flyaroundbkk",
+      "stack": "JavaScript · Three.js · City Pipeline Skill (MIT)",
+      "summary": "纯 JS + Three.js 的浏览器 3D 真实城市飞行沙盒（需 Node.js 20.11+），核心价值是附带 .claude/skills/fly-around-city/SKILL.md，可用几条命令把其他真实城市的公开建筑/道路数据生成可交互 3D 场景。",
+      "bestFor": "快速构建真实城市 3D 飞行/漫游原型或参考其城市数据管线 Skill",
+      "agentPrompt": "接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。请先查阅 https://github.com/pk-code-pk/flyaroundbkk 中的 .claude/skills/fly-around-city/SKILL.md 与 DATA.md（需 Node.js 20.11+），确认目标城市公开数据来源与许可后再启动场景生成。"
     }
   ]
 }

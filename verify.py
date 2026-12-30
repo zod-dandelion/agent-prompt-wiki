@@ -38,12 +38,15 @@ def main() -> None:
     assert arch_cnt == 120, f"Expected arch120=120, got {arch_cnt}"
     assert len({t["en"].lower() for t in data["lexicon"]}) == 225, "Duplicate lexicon EN keys!"
     assert len(data["tensions"]) == 5, f"Expected 5 tensions, got {len(data['tensions'])}"
-    assert len(data["resources"]) == 30, f"Expected 30 resources (6 native + 24 third-party), got {len(data['resources'])}"
+    assert len(data["resources"]) == 37, f"Expected 37 resources (6 native + 24 web3p + 7 agent_tool), got {len(data['resources'])}"
     gate_prefix = "仅当原生 HTML/CSS/Web API 无法实现时再引入此库，并先核对当前已安装版本的官方文档，勿凭旧记忆混用 API。"
+    tool_gate_prefix = "接入前先阅读仓库 README / SKILL.md / AGENTS.md 与示例资产许可边界，确认本地运行依赖后再调用。"
     native_items = [r for r in data["resources"] if r.get("isNative")]
-    third_party_items = [r for r in data["resources"] if not r.get("isNative")]
+    agent_tool_items = [r for r in data["resources"] if r.get("kind") == "agent-tool"]
+    third_party_items = [r for r in data["resources"] if not r.get("isNative") and r.get("kind") != "agent-tool"]
     assert len(native_items) == 6, f"Expected 6 native resources, got {len(native_items)}"
-    assert len(third_party_items) == 24, f"Expected 24 third-party resources, got {len(third_party_items)}"
+    assert len(third_party_items) == 24, f"Expected 24 frontend third-party resources, got {len(third_party_items)}"
+    assert len(agent_tool_items) == 7, f"Expected 7 agent-tool resources, got {len(agent_tool_items)}"
     expected_native_names = [
         "<dialog>",
         "Popover",
@@ -87,11 +90,25 @@ def main() -> None:
     missing_gate = [r["id"] for r in third_party_items if not r["agentPrompt"].startswith(gate_prefix)]
     assert not missing_gate, f"Third-party resources missing gate prefix: {missing_gate}"
 
+    expected_tool_urls = [
+        "https://github.com/0x0funky/agent-sprite-forge",
+        "https://github.com/azakhary/humanoit",
+        "https://github.com/Bndrwe/bob",
+        "https://github.com/xirtus/Matsynth",
+        "https://github.com/gokayfem/conceptual-smooth-rigging",
+        "https://github.com/aimrdy/dotta-experiments",
+        "https://github.com/pk-code-pk/flyaroundbkk",
+    ]
+    actual_tool_urls = {r["url"] for r in agent_tool_items}
+    assert set(expected_tool_urls) == actual_tool_urls, f"Agent-tool URL mismatch: {set(expected_tool_urls) ^ actual_tool_urls}"
+    missing_tool_gate = [r["id"] for r in agent_tool_items if not r["agentPrompt"].startswith(tool_gate_prefix)]
+    assert not missing_tool_gate, f"Agent-tool resources missing gate prefix: {missing_tool_gate}"
+
     # 2b. Verify new content enhancements & CSS preview count
     poteto = next(d for d in data["docs"] if d["id"] == "poteto-playbook")
-    assert len(poteto["templates"]) == 20, f"Expected 20 poteto templates, got {len(poteto['templates'])}"
+    assert len(poteto["templates"]) == 21, f"Expected 21 poteto templates, got {len(poteto['templates'])}"
     poteto_tpls = {t["id"]: t for t in poteto["templates"]}
-    expected_tpl_ids = {f"tpl-{i}" for i in range(1, 21)}
+    expected_tpl_ids = {f"tpl-{i}" for i in range(1, 22)}
     assert set(poteto_tpls.keys()) == expected_tpl_ids, (
         f"poteto template IDs mismatch: {set(poteto_tpls.keys()) ^ expected_tpl_ids}"
     )
@@ -171,6 +188,22 @@ def main() -> None:
     tpl20_rows = [r for r in data["overview"]["decisionMatrix"] if r.get("target") == "#doc/poteto-playbook#tpl-20"]
     assert len(tpl20_rows) == 1 and tpl20_rows[0].get("docId") == "poteto-playbook", (
         f"Expected unique tpl-20 decisionMatrix row with docId='poteto-playbook', got {tpl20_rows}"
+    )
+    tpl21 = poteto_tpls.get("tpl-21")
+    assert tpl21 is not None, "Missing poteto-playbook tpl-21 (game art direction)"
+    assert "编辑扩展" in tpl21["title"], "tpl-21 title missing '编辑扩展' marker"
+    tpl21_prompt = tpl21["prompt"]
+    tpl21_steps = re.findall(r"(?m)^([1-9])\.\s+", tpl21_prompt)
+    assert tpl21_steps == ["1", "2", "3", "4"], f"tpl-21 expected ordered steps 1..4, got {tpl21_steps}"
+    tpl21_markers = ("核心 4 色主色板", "视觉构成锚点", "角色与场景分离规则", "明确禁用项")
+    tpl21_pos = [tpl21_prompt.find(m) for m in tpl21_markers]
+    assert all(pos >= 0 for pos in tpl21_pos) and tpl21_pos == sorted(tpl21_pos), (
+        f"tpl-21 missing or out-of-order core markers: {list(zip(tpl21_markers, tpl21_pos))}"
+    )
+    assert "勿照抄现有作品" in tpl21_prompt, "tpl-21 prompt missing copyright caution"
+    tpl21_rows = [r for r in data["overview"]["decisionMatrix"] if r.get("target") == "#doc/poteto-playbook#tpl-21"]
+    assert len(tpl21_rows) == 1 and tpl21_rows[0].get("docId") == "poteto-playbook", (
+        f"Expected unique tpl-21 decisionMatrix row with docId='poteto-playbook', got {tpl21_rows}"
     )
     cae = next(d for d in data["docs"] if d["id"] == "context-audit-eval")
     nanolize_url = "https://github.com/NVlabs/nanolize"
@@ -300,8 +333,9 @@ def main() -> None:
         "Four Golden Signals",
         "Canary Release",
         "Single Source of Truth (SSOT)",
-        # 14 Frontend UI & Motion Resources
+        # 14 Frontend UI & Motion Resources + 10 Interactive UI + 7 Game/3D Agent Tools
         *expected_urls,
+        *expected_tool_urls,
     ]
     missing = [a for a in anchors if re.sub(r"\s+", " ", a) not in norm_text]
     assert not missing, f"Missing verbatim anchors: {missing}"
@@ -349,11 +383,12 @@ def main() -> None:
         "Rendered outputs missing NVlabs/nanolize link"
     )
     poteto_md = (ROOT / "ai" / "docs" / "poteto-playbook.md").read_text(encoding="utf-8")
-    assert "## 20 套即用模板" in poteto_md, "poteto-playbook.md missing '## 20 套即用模板'"
+    assert "## 21 套即用模板" in poteto_md, "poteto-playbook.md missing '## 21 套即用模板'"
     tpl20_md_start = poteto_md.find("### 20.")
     assert tpl20_md_start >= 0, "poteto-playbook.md missing '### 20.' section"
-    next_h2 = poteto_md.find("\n## ", tpl20_md_start)
-    tpl20_md_block = poteto_md[tpl20_md_start:] if next_h2 == -1 else poteto_md[tpl20_md_start:next_h2]
+    next_h3 = poteto_md.find("\n### 21.", tpl20_md_start)
+    assert next_h3 >= 0, "poteto-playbook.md missing '### 21.' section"
+    tpl20_md_block = poteto_md[tpl20_md_start:next_h3]
     assert set(url_re.findall(tpl20_md_block)) == expected_tpl20_urls, (
         f"poteto-playbook.md tpl-20 URLs mismatch: {set(url_re.findall(tpl20_md_block)) ^ expected_tpl20_urls}"
     )
@@ -365,6 +400,10 @@ def main() -> None:
     )
     overview_md = (ROOT / "ai" / "overview.md").read_text(encoding="utf-8")
     assert "可玩原型与机制组合开发模板" in overview_md, "overview.md missing tpl-20 decision matrix entry"
+    assert "游戏美术风格定调与资产一致性模板" in overview_md, "overview.md missing tpl-21 decision matrix entry"
+    res_md = (ROOT / "ai" / "resources.md").read_text(encoding="utf-8")
+    for tu in expected_tool_urls:
+        assert tu in res_md and tu in html, f"Rendered outputs missing agent-tool URL: {tu}"
     think_md = (ROOT / "ai" / "lexicon" / "think12.md").read_text(encoding="utf-8")
     assert "# 分析与批判思维术语（16 词）" in think_md, "think12.md missing 16-term heading"
     for term_en in ("Bayesian Updating", "Ladder of Inference", "Pre-mortem", "Map is not the Territory"):
@@ -406,7 +445,7 @@ def main() -> None:
     print(
         f"VERIFY PASSED: size={len(html)}B, docs={len(data['docs'])}, "
         f"lexicon={len(data['lexicon'])}, previews={preview_cnt}, "
-        f"resources={len(data['resources'])} (native={len(native_items)}, 3p={len(third_party_items)}), "
+        f"resources={len(data['resources'])} (native={len(native_items)}, web3p={len(third_party_items)}, agent_tool={len(agent_tool_items)}), "
         f"ai_slices={len(expected_ai_files)}, llms={llms_path.stat().st_size}B, "
         f"anchors={len(anchors)}/{len(anchors)}, xml_lines={len(xml_lines)}, "
         f"privacy_leaks=0, {js_status}"
